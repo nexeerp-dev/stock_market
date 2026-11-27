@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level 7 · Trading Playbook — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .rules { margin: 10px 0 0; padding-left: 20px; } .rules li { margin-bottom: 4px; color: var(--ink); }
+    .legs td, .legs th { font-family: var(--font-mono); font-size: .85rem; }
+    .verdict { padding: 12px 16px; border-radius: 14px; font-weight: 800; margin-top: 12px; }
+  </style>
+</head>
+<body data-level="trading">
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">Level 7 · ⚡ Active trader's toolkit</span>
+      <h1>Trading Playbook</h1>
+      <p class="lead" style="max-width:740px">How active traders actually work: trading styles, market sessions and gaps, more indicators (Stochastic, ATR, VWAP, OBV, Supertrend), pivot points, five classic strategies, a <strong>real backtester</strong>, trailing stops, multi-leg options strategies, journaling with Monte Carlo risk, algo trading and staying safe.</p>
+      <div class="pill-list"><span class="chip" data-level-progress>0% complete</span><span class="chip">⏱ ~60 min</span><span class="chip">10 lessons + quiz</span></div>
+    </div>
+  </header>
+
+  <div class="container lesson-layout" style="padding-top:28px">
+    <aside class="toc card" style="padding:12px"><ol></ol></aside>
+    <main>
+      <div class="warn" style="margin-top:0"><b class="label">Read this first</b><p>Trading is a skill-intensive, high-risk activity. Studies of retail day traders (for example, research on Brazilian and Taiwanese day traders) and regulator reports (such as SEBI's on derivatives) consistently find that most lose money. Learn here, practise with paper money, and if you ever trade for real, use only a small amount you can afford to lose. Under-18s should not trade real money.</p></div>
+
+      <section class="lesson" id="trading-styles" data-title="Trading styles">
+        <h2><span class="num">1</span> Trading styles: find your speed</h2>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Style</th><th>Holds for</th><th>Chart timeframe</th><th>Needs</th><th>Main risk</th></tr></thead>
+          <tbody>
+            <tr><td><strong>⚡ Scalping</strong></td><td>Seconds–minutes</td><td>Tick / 1-min</td><td>Full-time focus, very low costs, fast execution</td><td>Costs and slippage eat tiny profits</td></tr>
+            <tr><td><strong>☀️ Intraday (day trading)</strong></td><td>Minutes–hours, closed by day end</td><td>1–15 min</td><td>Several hours a day, strict discipline</td><td>Over-trading, leverage, emotional decisions</td></tr>
+            <tr><td><strong>🌊 Swing trading</strong></td><td>Days–weeks</td><td>Daily / 4-hour</td><td>An hour or so in the evening</td><td>Overnight gaps on news</td></tr>
+            <tr><td><strong>🏔️ Positional</strong></td><td>Weeks–months</td><td>Daily / weekly</td><td>Patience, trend reading</td><td>Big reversals, sitting through pullbacks</td></tr>
+            <tr><td><strong>🌳 Investing</strong></td><td>Years</td><td>Weekly / monthly + fundamentals</td><td>Patience above all</td><td>Selling in panic</td></tr>
+          </tbody></table></div>
+        <div class="widget">
+          <div class="widget-title">🧭 Style finder</div>
+          <div class="grid grid-2" style="gap:12px">
+            <div class="control"><label>Time you can spend watching markets</label><select id="sf-t"><option value="0">A few minutes a week</option><option value="1">Around an hour in the evening</option><option value="2">Several hours a day, during market hours</option></select></div>
+            <div class="control"><label>Your personality</label><select id="sf-p"><option value="0">Calm and patient, I hate stress</option><option value="1">In between</option><option value="2">I love quick decisions and action</option></select></div>
+          </div>
+          <div class="verdict" id="sf-out" style="background:var(--bg-2)"></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="sessions" data-title="Sessions, gaps & circuits">
+        <h2><span class="num">2</span> Market sessions, gaps & circuit breakers</h2>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Market</th><th>Regular hours (local time)</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>🇺🇸 NYSE / Nasdaq</td><td>9:30 am – 4:00 pm ET</td><td>Pre-market and after-hours sessions with thinner liquidity</td></tr>
+            <tr><td>🇮🇳 NSE / BSE</td><td>9:15 am – 3:30 pm IST</td><td>9:00–9:15 pre-open call auction sets the opening price</td></tr>
+            <tr><td>🇬🇧 LSE</td><td>8:00 am – 4:30 pm UK</td><td>Opening and closing auctions</td></tr>
+            <tr><td>🇯🇵 Tokyo SE</td><td>9:00 am – 3:30 pm JST</td><td>Lunch break from 11:30 to 12:30</td></tr>
+          </tbody></table></div>
+        <p class="muted" style="margin-top:6px">Hours change occasionally, and markets close for local holidays. Always check the exchange's official calendar.</p>
+        <div class="grid grid-2">
+          <div class="widget" style="margin:0"><div class="widget-title">🕐 The intraday "smile"</div><div id="u-chart" class="chart-box short"></div><p class="muted mb-0" style="margin-top:8px">Volume and volatility are usually highest at the open and close, and quietest around midday. Many day traders focus on the first and last hour.</p></div>
+          <div class="widget" style="margin:0"><div class="widget-title">🕳️ A breakaway gap</div><div id="gap-chart" class="chart-box short"></div><p class="muted mb-0" style="margin-top:8px">Overnight news made the stock open far above yesterday's close, leaving an empty space on the chart.</p></div>
+        </div>
+        <div class="grid grid-2" style="margin-top:18px">
+          <div class="card"><h3>4 types of gaps</h3><p class="mb-0"><strong>Common</strong> (small, often "filled" soon) · <strong>Breakaway</strong> (starts a new trend from a range) · <strong>Runaway</strong> (mid-trend, shows strength) · <strong>Exhaustion</strong> (late in a trend, often reverses).</p></div>
+          <div class="card"><h3>🚦 Circuit breakers</h3><p class="mb-0">Automatic pauses when prices move too far, too fast. The US uses market-wide halts at 7%, 13% and 20% S&amp;P 500 drops. India uses index-wide halts at 10%, 15% and 20% plus price bands on individual stocks. They exist to calm panics.</p></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="more-indicators" data-title="More indicators">
+        <h2><span class="num">3</span> Five more indicators traders love</h2>
+        <div class="widget">
+          <div class="widget-title">🧰 Indicator toolbox <span class="chip">Hover the chart</span></div>
+          <div class="tabs" id="ind-tabs"><button class="tab active" data-k="stoch">Stochastic</button><button class="tab" data-k="atr">ATR</button><button class="tab" data-k="vwap">VWAP</button><button class="tab" data-k="obv">OBV</button><button class="tab" data-k="st">Supertrend</button></div>
+          <div id="ind-chart" class="chart-box tall"></div>
+          <div class="pat-detail" id="ind-note"></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="pivots" data-title="Pivot points">
+        <h2><span class="num">4</span> Pivot points: a day trader's map</h2>
+        <p>Pivot points are calculated from <strong>yesterday's</strong> high, low and close. Because many traders watch the same levels, they often act as intraday support and resistance.</p>
+        <div class="formula">Pivot P = (H + L + C) ÷ 3<br>R1 = 2P − L &nbsp;&nbsp; S1 = 2P − H<br>R2 = P + (H − L) &nbsp;&nbsp; S2 = P − (H − L)</div>
+        <div class="widget">
+          <div class="widget-title">🧮 Pivot calculator</div>
+          <div class="grid grid-3" style="gap:12px">
+            <div class="control"><label>Yesterday's high</label><input type="number" id="pv-h" value="105" step=".5"></div>
+            <div class="control"><label>Yesterday's low</label><input type="number" id="pv-l" value="97" step=".5"></div>
+            <div class="control"><label>Yesterday's close</label><input type="number" id="pv-c" value="103" step=".5"></div>
+          </div>
+          <div id="pv-chart" class="chart-box tall" style="margin-top:12px"></div>
+          <p class="muted" style="margin:8px 0 0">Today's simulated 5-minute candles, drawn against the pivot levels.</p>
+        </div>
+      </section>
+
+      <section class="lesson" id="strategies" data-title="5 classic strategies">
+        <h2><span class="num">5</span> Five classic trading strategies</h2>
+        <p>Every strategy is a set of <strong>written rules</strong>: when to enter, where the stop goes, where to take profit, and the market conditions in which it works or fails.</p>
+        <div class="widget">
+          <div class="widget-title">📚 Strategy cards</div>
+          <div class="tabs" id="stg-tabs"></div>
+          <div id="stg-chart" class="chart-box tall"></div>
+          <div class="pat-detail" id="stg-note"></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="backtester" data-title="Backtester">
+        <h2><span class="num">6</span> The backtester: test before you trust</h2>
+        <p>A <strong>backtest</strong> runs a strategy's rules on past data to see how it <em>would have</em> done. It's how pros separate ideas that work from ideas that only sound good. Pick a strategy, tune it, then run the <strong>robustness test</strong> on 30 different markets.</p>
+        <div class="widget">
+          <div class="widget-title">🧪 Strategy backtester <span class="chip">500 daily candles</span></div>
+          <div class="controls">
+            <div class="control" style="min-width:200px"><label>Strategy</label><select id="bt-s"><option value="ma">Moving-average crossover (trend)</option><option value="rsi">RSI mean reversion</option><option value="brk">Donchian breakout (turtle-style)</option></select></div>
+            <div class="control"><label id="bt-al">Fast MA <output></output></label><input type="range" id="bt-a" min="5" max="60" value="20"></div>
+            <div class="control"><label id="bt-bl">Slow MA <output></output></label><input type="range" id="bt-b" min="20" max="200" value="50"></div>
+            <div class="control"><label>Cost per trade <output></output></label><input type="range" id="bt-f" min="0" max="1" step=".05" value=".1" data-fmt="{}%"></div>
+          </div>
+          <div class="controls"><button class="btn btn-ghost btn-sm" id="bt-new">🎲 New market</button><button class="btn btn-primary btn-sm" id="bt-rob">🔬 Robustness test (30 markets)</button><span class="muted" id="bt-mk"></span></div>
+          <div id="bt-price" class="chart-box"></div>
+          <div id="bt-eq" class="chart-box short" style="margin-top:10px"></div>
+          <div class="stat-row" id="bt-stats"></div>
+          <div class="verdict" id="bt-rob-out" style="display:none;background:var(--bg-2)"></div>
+        </div>
+        <div class="warn"><b class="label">Backtest traps</b><p><strong>Overfitting</strong>: tweaking settings until the past looks perfect, which then fails on new data. Also watch for <strong>look-ahead bias</strong> (using information you couldn't have had at the time), <strong>survivorship bias</strong> (testing only on companies that survived), and ignoring <strong>costs and slippage</strong>. Always test on data the strategy has never seen ("out-of-sample").</p></div>
+      </section>
+
+      <section class="lesson" id="atr-stops" data-title="Trailing & ATR stops">
+        <h2><span class="num">7</span> Smart exits: trailing and ATR stops</h2>
+        <p>A <strong>trailing stop</strong> follows the price up (never down), locking in profit while letting winners run. An <strong>ATR stop</strong> sets the distance by the stock's own volatility, so a wild stock gets more room than a calm one. "Cut losses short, let profits run."</p>
+        <div class="widget">
+          <div class="widget-title">🪜 Trailing stop race</div>
+          <div class="controls">
+            <div class="control"><label>Fixed trailing % <output></output></label><input type="range" id="ts-p" min="2" max="20" value="8" data-fmt="{}%"></div>
+            <div class="control"><label>ATR multiple <output></output></label><input type="range" id="ts-k" min="1" max="5" step=".25" value="3" data-fmt="{}× ATR"></div>
+          </div>
+          <div id="ts-chart" class="chart-box tall"></div>
+          <div class="stat-row"><div class="stat"><div class="k">Fixed % stop: exit profit</div><div class="v" id="ts-a"></div></div><div class="stat"><div class="k">ATR stop: exit profit</div><div class="v" id="ts-b"></div></div><div class="stat"><div class="k">Peak possible</div><div class="v" id="ts-c"></div></div></div>
+          <p class="muted" style="margin:8px 0 0">Too tight, and normal wiggles shake you out early. Too loose, and you give back much of the profit. Entry is at candle 10.</p>
+        </div>
+      </section>
+
+      <section class="lesson" id="fo-strategies" data-title="Options strategies">
+        <h2><span class="num">8</span> Options strategies: spreads, straddles & condors</h2>
+        <p>Combining several options ("legs") shapes your risk exactly. Premiums below are estimated with the <strong>Black–Scholes model</strong> (30 days to expiry, 5% interest rate), so you can see how volatility changes prices.</p>
+        <div class="widget">
+          <div class="widget-title">🧩 Multi-leg strategy builder <span class="chip">Per share, at expiry</span></div>
+          <div class="tabs" id="fo-tabs"></div>
+          <div class="controls">
+            <div class="control"><label>Stock price now <output></output></label><input type="range" id="fo-s" min="80" max="120" value="100" data-fmt="${}"></div>
+            <div class="control"><label>Implied volatility <output></output></label><input type="range" id="fo-v" min="10" max="80" value="25" data-fmt="{}%"></div>
+            <div class="control"><label>Strike width <output></output></label><input type="range" id="fo-w" min="2" max="20" value="5" data-fmt="${}"></div>
+          </div>
+          <div class="table-wrap"><table class="tbl legs" id="fo-legs"></table></div>
+          <div id="fo-chart" class="chart-box" style="margin-top:10px"></div>
+          <div class="stat-row"><div class="stat"><div class="k">Net premium</div><div class="v" id="fo-net"></div></div><div class="stat"><div class="k">Max profit</div><div class="v up-t" id="fo-mp"></div></div><div class="stat"><div class="k">Max loss</div><div class="v down-t" id="fo-ml"></div></div><div class="stat"><div class="k">Break-even(s)</div><div class="v" id="fo-be" style="font-size:1.05rem"></div></div></div>
+          <p id="fo-note" style="margin:10px 0 0"></p>
+        </div>
+        <div class="formula">Call = S·N(d₁) − K·e<sup>−rT</sup>·N(d₂) &nbsp;&nbsp; Put = K·e<sup>−rT</sup>·N(−d₂) − S·N(−d₁)<br>d₁ = [ln(S/K) + (r + σ²/2)T] ÷ (σ√T), &nbsp; d₂ = d₁ − σ√T</div>
+      </section>
+
+      <section class="lesson" id="journal" data-title="Journal & Monte Carlo">
+        <h2><span class="num">9</span> Trading journal, stats & the Monte Carlo reality check</h2>
+        <p>Pros keep a <strong>journal</strong> of every trade: setup, entry, stop, target, size, result, and how they felt. After 30–50 trades the numbers reveal what works. The key stats:</p>
+        <div class="grid grid-3">
+          <div class="card"><h3>🎯 Win rate</h3><p class="mb-0">% of trades that made money.</p></div>
+          <div class="card"><h3>📐 Average R</h3><p class="mb-0">Average win ÷ average loss (in "R" units, where 1R = the amount risked).</p></div>
+          <div class="card"><h3>⚖️ Profit factor</h3><p class="mb-0">Gross profits ÷ gross losses. Above 1 makes money; above 1.5 is solid.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">🎲 Monte Carlo: 40 possible futures of the same strategy</div>
+          <div class="controls">
+            <div class="control"><label>Win rate <output></output></label><input type="range" id="mc-w" min="20" max="80" value="45" data-fmt="{}%"></div>
+            <div class="control"><label>Reward per win <output></output></label><input type="range" id="mc-r" min=".5" max="4" step=".25" value="2" data-fmt="{}R"></div>
+            <div class="control"><label>Risk per trade <output></output></label><input type="range" id="mc-k" min=".5" max="10" step=".5" value="1" data-fmt="{}%"></div>
+            <div class="control" style="flex:0"><button class="btn btn-primary btn-sm" id="mc-run">🎲 Re-roll</button></div>
+          </div>
+          <div id="mc-chart" class="chart-box tall"></div>
+          <div class="stat-row" id="mc-stats"></div>
+          <p class="muted" style="margin:8px 0 0">Each line is the same strategy over 100 trades with different luck. Try raising "risk per trade" to 5–10% and watch accounts blow up, even with a winning strategy.</p>
+        </div>
+      </section>
+
+      <section class="lesson" id="algo-safety" data-title="Algo trading & safety">
+        <h2><span class="num">10</span> Algorithmic trading & staying safe</h2>
+        <p><strong>Algorithmic trading</strong> uses computer programs to follow rules automatically. A large share of trading on major exchanges today is done by algorithms, from big funds splitting huge orders to high-frequency firms profiting from tiny price differences in microseconds. Retail traders can automate simple strategies through broker APIs, but the same backtesting traps apply, and bugs can be expensive. Regulators in many countries have specific rules for retail algos.</p>
+        <div class="grid grid-2">
+          <div class="card"><h3>🚩 Scam alarm bells</h3><p class="mb-0">"Guaranteed" or fixed high returns · paid "tip" groups on Telegram/WhatsApp · pressure to act NOW · "send money to my account and I'll trade for you" · screenshots of huge profits · unregistered advisers · pump-and-dump penny stocks · fake trading apps · Ponzi-style "referral" bonuses.</p></div>
+          <div class="card"><h3>🛡️ Safety habits</h3><p class="mb-0">Use only regulated brokers · check that advisers are registered (SEC/FINRA BrokerCheck, SEBI's register, the FCA register) · turn on 2-factor login · never share OTPs or passwords · keep money in your own account · start with paper trading · cap total trading money at a small share of savings.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">✅ Pre-trade checklist <span class="chip">Use it every time</span></div>
+          <div class="grid grid-2" style="gap:10px" id="ck">
+            <label class="check" style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-weight:700"><input type="checkbox">I can explain why this trade makes sense in one sentence</label>
+            <label class="check" style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-weight:700"><input type="checkbox">It matches a strategy I've backtested or paper-traded</label>
+            <label class="check" style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-weight:700"><input type="checkbox">My stop-loss is set before I enter</label>
+            <label class="check" style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-weight:700"><input type="checkbox">I'm risking ≤ 1–2% of my account</label>
+            <label class="check" style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-weight:700"><input type="checkbox">Reward is at least 2× the risk</label>
+            <label class="check" style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-weight:700"><input type="checkbox">I checked for earnings or news events coming up</label>
+            <label class="check" style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-weight:700"><input type="checkbox">I'm calm: not revenge-trading or acting on FOMO</label>
+            <label class="check" style="display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-weight:700"><input type="checkbox">I'll log this trade in my journal</label>
+          </div>
+          <div class="verdict" id="ck-out" style="background:var(--bg-2)">0 / 8 checked: don't trade yet.</div>
+        </div>
+      </section>
+
+      <div id="quiz-trd"></div>
+      <div class="center" style="margin:30px 0"><a class="btn btn-primary" href="practice.html">Next: Practice Arena 🎮 →</a></div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+    const up = SS.cssVar("--up"), down = SS.cssVar("--down"), brand = SS.cssVar("--brand"), gold = SS.cssVar("--gold"), sky = SS.cssVar("--sky"), muted = SS.cssVar("--muted");
+
+    // ---- style finder
+    function sf() {
+      const t = +$("#sf-t").value, p = +$("#sf-p").value;
+      const out = t === 0 ? "🌳 <strong>Long-term investing</strong> (index funds + SIP/DCA) fits you best. It takes the least time and has historically been the most reliable path for most people."
+        : t === 1 ? (p === 2 ? "🌊 <strong>Swing trading</strong> on daily charts, plus a long-term core portfolio. Plan trades in the evening with stop and target orders already placed." : "🏔️ <strong>Positional trading or investing</strong>: weekly reviews and longer trends suit your calm temperament.")
+        : (p === 0 ? "🌊 You have the time, but intraday stress may not suit you. Try <strong>swing or positional</strong> trading." : "☀️ <strong>Intraday trading</strong> is possible for you, but paper-trade for months first. Keep risk tiny, and remember most day traders lose money.");
+      $("#sf-out").innerHTML = out;
+    }
+    $("#sf-t").onchange = sf; $("#sf-p").onchange = sf; sf();
+
+    // ---- sessions
+    const U = []; for (let t = 0; t <= 375; t += 5) U.push([t, 1 + 2.6 * Math.exp(-t / 28) + 1.9 * Math.exp(-(375 - t) / 22)]);
+    new SS.LineChart("#u-chart", { series: [{ name: "Relative volume", pts: U, color: brand, fill: true }], xLabel: "Minutes after open", yFmt: v => v.toFixed(1) + "×", yMin: 0 });
+    function gapify(d, k, f) { for (let i = k; i < d.length; i++) ["o", "h", "l", "c"].forEach(x => d[i][x] *= f); return d; }
+    const gd = gapify(SS.genCandles({ n: 50, seed: 41, path: SS.shapePath(50, [[0, 100], [12, 104], [24, 99], [29, 103], [49, 110]]), vol: .008 }), 30, 1.08);
+    gd[30].v *= 4; gd[31].v *= 2.5;
+    new SS.Chart("#gap-chart", { data: gd, volume: true, markers: [{ i: 30, label: "Gap!", color: up, above: false }], zones: [{ y1: gd[29].h, y2: gd[30].l, color: SS.hexA(gold, .25) }] });
+
+    // ---- indicators toolbox
+    const idata = SS.genCandles({ n: 120, seed: 808, path: SS.shapePath(120, [[0, 100], [25, 112], [45, 101], [60, 95], [85, 113], [100, 108], [119, 121]]), vol: .013 });
+    const ic = new SS.Chart("#ind-chart", { data: idata, pane: "custom" });
+    const IND = {
+      stoch: () => { const s = SS.TA.stoch(idata); return { pane: "custom", paneSeries: [{ name: "%K", vals: s.k, color: brand }, { name: "%D", vals: s.d, color: gold }], paneRange: [0, 100], paneLevels: [80, 20], paneTitle: "Stochastic (14,3)", overlays: [], volume: false,
+        note: "<strong>Stochastic oscillator</strong> (George Lane, 1950s): where today's close sits within the recent high-low range (0–100). Above 80 = near the top of the range, below 20 = near the bottom. %K crossing above %D in the low zone is a classic buy signal in ranging markets." }; },
+      atr: () => ({ pane: "custom", paneSeries: [{ name: "ATR", vals: SS.TA.atr(idata, 14), color: down }], paneRange: null, paneLevels: [], paneTitle: "ATR (14)", overlays: [], volume: false,
+        note: "<strong>Average True Range</strong> (J. Welles Wilder, 1978) measures how much a stock typically moves per candle, including gaps. It says nothing about direction, only volatility. It's used for stop distances (e.g. 2× ATR) and position sizing." }),
+      vwap: () => ({ pane: null, overlays: [{ values: SS.TA.vwap(idata, 30), color: "#a855f7", width: 2.5 }], volume: true,
+        note: "<strong>VWAP</strong> (volume-weighted average price) is the average price weighted by volume, reset every session (here every 30 candles to imitate days). Institutions benchmark their fills against it. Price above VWAP means buyers are in control intraday; below means sellers are." }),
+      obv: () => ({ pane: "custom", paneSeries: [{ name: "OBV", vals: SS.TA.obv(idata), color: sky }], paneRange: null, paneLevels: [], paneTitle: "On-Balance Volume", overlays: [], volume: true,
+        note: "<strong>On-Balance Volume</strong> (Joe Granville, 1963) adds volume on up days and subtracts it on down days. If OBV rises while price is flat, buyers may be quietly accumulating, a possible early hint of a breakout." }),
+      st: () => { const s = SS.TA.supertrend(idata, 10, 3); return { pane: null, overlays: [{ values: s.line, colors: s.dir.map(d => d === 1 ? up : down), width: 2.5 }], volume: false,
+        note: "<strong>Supertrend</strong> plots a line a multiple of ATR below price in uptrends (green) and above it in downtrends (red). It flips when price closes through it. It's popular as a simple trend filter and trailing stop, and it whipsaws in sideways markets." }; }
+    };
+    function showInd(k) { const r = IND[k](); $("#ind-note").innerHTML = r.note; delete r.note; ic.update(r); document.querySelectorAll("#ind-tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.k === k)); }
+    document.querySelectorAll("#ind-tabs .tab").forEach(t => t.onclick = () => showInd(t.dataset.k)); showInd("stoch");
+
+    // ---- pivots
+    const pvc = new SS.Chart("#pv-chart", { data: [] });
+    function pivots() {
+      const H = +$("#pv-h").value, L = +$("#pv-l").value, C = +$("#pv-c").value; if (!(H > L)) return;
+      const P = (H + L + C) / 3, R1 = 2 * P - L, S1 = 2 * P - H, R2 = P + (H - L), S2 = P - (H - L);
+      const d = SS.genCandles({ n: 75, seed: Math.round(H * 7 + L * 3 + C), path: SS.shapePath(75, [[0, C], [12, R1 * .998], [30, P], [45, S1 * 1.002], [60, P * 1.003], [74, R1 * 1.004]]), vol: .0035 });
+      pvc.update({ data: d, hlines: [[R2, down, "R2"], [R1, down, "R1"], [P, brand, "Pivot"], [S1, up, "S1"], [S2, up, "S2"]].map(([y, c, l]) => ({ y, color: c, label: l, dash: [5, 4], width: 1.3 })) });
+    }
+    ["#pv-h", "#pv-l", "#pv-c"].forEach(s => $(s).addEventListener("input", pivots)); pivots();
+
+    // ---- strategies
+    const STG = {
+      "Breakout": () => { const d = SS.genCandles({ n: 70, seed: 501, path: SS.shapePath(70, [[0, 96], [8, 104], [16, 97], [24, 104], [32, 97.5], [40, 104], [46, 100], [50, 106], [69, 115]]), vol: .006 }); d.slice(49, 53).forEach(x => x.v *= 3);
+        return { data: d, volume: true, pane: null, overlays: [], zones: [{ y1: 97, y2: 104.3, color: SS.hexA(gold, .15), label: "range" }], markers: [{ i: 50, label: "Entry", color: up, above: false }], hlines: [{ y: 100, color: down, label: "Stop (mid-range)", dash: [4, 4] }],
+          rules: ["<b>Setup:</b> price coils in a range or triangle for weeks.", "<b>Entry:</b> a candle <em>closes</em> above resistance on above-average volume.", "<b>Stop:</b> back inside the range (below mid-range or the last swing low).", "<b>Target:</b> the range height projected up from the breakout, or trail a stop.", "<b>Fails when:</b> markets are choppy. False breakouts are common, so wait for the close."] }; },
+      "Pullback to MA": () => { const d = SS.genCandles({ n: 90, seed: 502, path: SS.shapePath(90, [[0, 90], [25, 104], [35, 100], [50, 110], [60, 106], [75, 116], [89, 122]]), vol: .008 });
+        return { data: d, volume: false, pane: null, overlays: [{ kind: "ema", period: 20, color: gold }], zones: [], hlines: [], markers: [{ i: 35, label: "Buy dip", color: up, above: false }, { i: 60, label: "Buy dip", color: up, above: false }],
+          rules: ["<b>Setup:</b> a clear uptrend, with price above a rising 20 or 50 EMA.", "<b>Entry:</b> price dips back to the EMA or prior resistance-turned-support, then a bullish candle forms.", "<b>Stop:</b> below the pullback low.", "<b>Target:</b> the previous high or beyond; trail with the EMA.", "<b>Fails when:</b> the 'pullback' is actually the start of a reversal. Respect the stop."] }; },
+      "Mean reversion": () => { const d = SS.genCandles({ n: 100, seed: 503, path: SS.shapePath(100, [[0, 100], [10, 108], [22, 92], [34, 108], [46, 91], [58, 107], [70, 92], [82, 108], [99, 100]]), vol: .007 });
+        return { data: d, volume: false, pane: "rsi", overlays: [], zones: [], hlines: [], markers: [{ i: 22, label: "Buy", color: up, above: false }, { i: 46, label: "Buy", color: up, above: false }, { i: 70, label: "Buy", color: up, above: false }],
+          rules: ["<b>Setup:</b> a sideways, range-bound market (flat moving averages).", "<b>Entry:</b> RSI drops below 30 near range support.", "<b>Stop:</b> just below the range low.", "<b>Target:</b> the middle or top of the range (RSI back to 50–70).", "<b>Fails when:</b> the range breaks into a trend. 'Oversold' can keep falling."] }; },
+      "Opening range breakout": () => { const d = SS.genCandles({ n: 75, seed: 504, path: SS.shapePath(75, [[0, 100], [2, 101.2], [4, 99.2], [6, 100.8], [9, 101.6], [20, 103], [40, 104.5], [74, 105]]), vol: .003 });
+        const hi = Math.max(...d.slice(0, 6).map(x => x.h)), lo = Math.min(...d.slice(0, 6).map(x => x.l));
+        return { data: d, volume: true, pane: null, overlays: [{ values: SS.TA.vwap(d), color: "#a855f7" }], zones: [{ y1: lo, y2: hi, color: SS.hexA(sky, .18), label: "first 30 min" }], hlines: [], markers: [{ i: 8, label: "Break", color: up, above: false }],
+          rules: ["<b>Setup:</b> mark the high and low of the first 15–30 minutes (here, six 5-minute candles).", "<b>Entry:</b> a break above the high (long) or below the low (short), ideally on the same side of VWAP.", "<b>Stop:</b> the other side of the range, or its midpoint.", "<b>Exit:</b> a target multiple of the range, or close the trade before the market closes.", "<b>Fails when:</b> the day turns out quiet and range-bound."] }; },
+      "Gap and go": () => { const d = gapify(SS.genCandles({ n: 60, seed: 505, path: SS.shapePath(60, [[0, 100], [29, 101], [40, 104], [59, 112]]), vol: .007 }), 30, 1.07); d[30].v *= 5; d[31].v *= 3;
+        return { data: d, volume: true, pane: null, overlays: [], zones: [], hlines: [{ y: d[30].l, color: down, label: "Stop: gap-day low", dash: [4, 4] }], markers: [{ i: 30, label: "News gap", color: brand }, { i: 31, label: "Entry", color: up, above: false }],
+          rules: ["<b>Setup:</b> a stock gaps up on real news (earnings beat, big contract) with huge volume.", "<b>Entry:</b> a break above the first candle's high, or above the high of the first hour.", "<b>Stop:</b> below the gap-day low.", "<b>Target:</b> trail it; strong news gaps can run for days.", "<b>Fails when:</b> the gap is 'faded' and price falls back to fill it. Avoid gaps without a real catalyst."] }; }
+    };
+    const sc = new SS.Chart("#stg-chart", { data: [] });
+    $("#stg-tabs").innerHTML = Object.keys(STG).map((k, i) => `<button class="tab ${i ? "" : "active"}" data-k="${k}">${k}</button>`).join("");
+    function showStg(k) { const r = STG[k](); const rules = r.rules; delete r.rules; sc.update(Object.assign({ lines: [] }, r)); $("#stg-note").innerHTML = `<strong style="font-family:var(--font-display);font-size:1.1rem">${k}</strong><ul class="rules">${rules.map(x => `<li>${x}</li>`).join("")}</ul>`; document.querySelectorAll("#stg-tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.k === k)); }
+    document.querySelectorAll("#stg-tabs .tab").forEach(t => t.onclick = () => showStg(t.dataset.k)); showStg("Breakout");
+
+    // ---- backtester
+    const PARAMS = { ma: [["Fast MA", 5, 60, 20], ["Slow MA", 20, 200, 50]], rsi: [["Buy when RSI below", 10, 45, 30], ["Sell when RSI above", 50, 85, 60]], brk: [["Breakout lookback (days)", 10, 100, 55], ["Exit lookback (days)", 5, 50, 20]] };
+    let btSeed = 1;
+    const btPrice = new SS.Chart("#bt-price", {}), btEq = new SS.LineChart("#bt-eq", { xLabel: "Day", yFmt: v => (v * 100 - 100).toFixed(0) + "%" });
+    function market(seed) { const r = SS.rng(seed * 7919); return SS.genCandles({ n: 500, seed: seed * 7919, drift: (r() - .4) * .0012, vol: .012 + r() * .012, start: 100 }); }
+    function backtest(d, s, A, B, fee) {
+      const c = d.map(x => x.c); let fa, fb, r;
+      if (s === "ma") { fa = SS.TA.sma(c, A); fb = SS.TA.sma(c, B); }
+      if (s === "rsi") r = SS.TA.rsi(c, 14);
+      let pos = false, want = false, eq = 1, units = 0, entry = 0; const curve = [[0, 1]], trades = [], mk = [];
+      let peak = 1, dd = 0;
+      for (let i = 1; i < d.length; i++) {
+        // execute yesterday's decision at today's open
+        if (want !== pos) {
+          if (want) { units = eq * (1 - fee) / d[i].o; entry = d[i].o; pos = true; mk.push({ i, color: up, above: false }); }
+          else { eq = units * d[i].o * (1 - fee); trades.push(d[i].o / entry - 1 - 2 * fee); pos = false; mk.push({ i, color: down }); }
+        }
+        const val = pos ? units * d[i].c : eq; curve.push([i, val]); peak = Math.max(peak, val); dd = Math.min(dd, val / peak - 1);
+        // decide at today's close
+        if (s === "ma") want = fa[i] != null && fb[i] != null && fa[i] > fb[i];
+        if (s === "rsi" && r[i] != null) { if (!pos && r[i] < A) want = true; else if (pos && r[i] > B) want = false; }
+        if (s === "brk" && i > A) { const hh = Math.max(...d.slice(i - A, i).map(x => x.h)), ll = Math.min(...d.slice(i - Math.min(B, i), i).map(x => x.l)); if (d[i].c > hh) want = true; else if (d[i].c < ll) want = false; }
+      }
+      const fin = curve[curve.length - 1][1]; const wins = trades.filter(t => t > 0), losses = trades.filter(t => t <= 0);
+      const pf = losses.length ? wins.reduce((a, b) => a + b, 0) / Math.abs(losses.reduce((a, b) => a + b, 0) || 1e-9) : wins.length ? Infinity : 0;
+      return { fin, curve, trades, mk, dd, pf, win: trades.length ? wins.length / trades.length : 0, bh: d[d.length - 1].c / d[0].o };
+    }
+    function btParams() { const s = $("#bt-s").value; const [a, b] = PARAMS[s]; [["a", a], ["b", b]].forEach(([k, p]) => { const el = $("#bt-" + k); el.min = p[1]; el.max = p[2]; el.value = p[3]; $("#bt-" + k + "l").childNodes[0].textContent = p[0] + " "; }); }
+    function bt() {
+      const s = $("#bt-s").value, A = +$("#bt-a").value, B = +$("#bt-b").value, fee = +$("#bt-f").value / 100;
+      const d = market(btSeed); const r = backtest(d, s, A, B, fee);
+      const ov = s === "ma" ? [{ kind: "sma", period: A, color: gold }, { kind: "sma", period: B, color: "#8b5cf6" }] : [];
+      btPrice.update({ data: d, overlays: ov, markers: r.mk, pane: s === "rsi" ? "rsi" : null });
+      btEq.update({ series: [{ name: "Strategy", pts: r.curve, color: brand, fill: true, fillTo: 1 }, { name: "Buy & hold", pts: d.map((x, i) => [i, x.c / d[0].o]), color: muted, dash: [5, 4], width: 1.5 }] });
+      const pc = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+      $("#bt-stats").innerHTML = `<div class="stat"><div class="k">Strategy return</div><div class="v ${r.fin >= 1 ? "up-t" : "down-t"}">${pc(r.fin - 1)}</div></div>
+        <div class="stat"><div class="k">Buy & hold</div><div class="v ${r.bh >= 1 ? "up-t" : "down-t"}">${pc(r.bh - 1)}</div></div>
+        <div class="stat"><div class="k">Trades</div><div class="v">${r.trades.length}</div></div>
+        <div class="stat"><div class="k">Win rate</div><div class="v">${(r.win * 100).toFixed(0)}%</div></div>
+        <div class="stat"><div class="k">Profit factor</div><div class="v">${isFinite(r.pf) ? r.pf.toFixed(2) : "∞"}</div></div>
+        <div class="stat"><div class="k">Max drawdown</div><div class="v down-t">${(r.dd * 100).toFixed(1)}%</div></div>`;
+      $("#bt-mk").textContent = `Market #${btSeed}`;
+    }
+    $("#bt-s").onchange = () => { btParams(); ["a", "b"].forEach(k => $("#bt-" + k).dispatchEvent(new Event("input"))); $("#bt-rob-out").style.display = "none"; };
+    ["#bt-a", "#bt-b", "#bt-f"].forEach(s => SS.bindRange($(s), bt));
+    $("#bt-new").onclick = () => { btSeed++; bt(); };
+    $("#bt-rob").onclick = () => {
+      const s = $("#bt-s").value, A = +$("#bt-a").value, B = +$("#bt-b").value, fee = +$("#bt-f").value / 100;
+      let beat = 0, prof = 0, sum = 0, sumBH = 0, worst = 0;
+      for (let k = 100; k < 130; k++) { const r = backtest(market(k), s, A, B, fee); if (r.fin > r.bh) beat++; if (r.fin > 1) prof++; sum += r.fin - 1; sumBH += r.bh - 1; worst = Math.min(worst, r.dd); }
+      const o = $("#bt-rob-out"); o.style.display = "block";
+      o.innerHTML = `🔬 On 30 unseen markets: profitable in <strong>${prof}/30</strong>, beat buy-and-hold in <strong>${beat}/30</strong>. Average return ${(sum / 30 * 100).toFixed(1)}% vs buy-and-hold ${(sumBH / 30 * 100).toFixed(1)}%. Worst drawdown ${(worst * 100).toFixed(0)}%. ${beat >= 20 ? "Looks robust here, but these markets are simulated. Real markets are harder." : "Settings that look great on one chart often don't hold up. That's overfitting in action!"}`;
+    };
+    btParams(); bt();
+
+    // ---- trailing stops
+    const tsd = SS.genCandles({ n: 110, seed: 909, path: SS.shapePath(110, [[0, 100], [10, 100], [30, 112], [38, 108], [60, 125], [68, 120], [80, 132], [95, 118], [109, 110]]), vol: .012 });
+    const atr = SS.TA.atr(tsd, 14); const tsc = new SS.Chart("#ts-chart", { data: tsd });
+    function trail() {
+      const pct = +$("#ts-p").value / 100, k = +$("#ts-k").value, E = 10, entry = tsd[E].c;
+      const run = f => { let st = -Infinity, ex = null; const pts = []; for (let i = E; i < tsd.length; i++) { if (i > E && tsd[i].l <= st) { ex = { i, px: Math.min(tsd[i].o, st) }; pts.push([i, st]); break; } st = Math.max(st, f(i)); pts.push([i, st]); } return { pts, ex }; };
+      const a = run(i => tsd[i].h * (1 - pct)), b = run(i => tsd[i].c - k * (atr[i] || atr[14]));
+      const stepify = p => { const o = []; p.forEach((q, j) => { if (j) o.push([q[0], p[j - 1][1]]); o.push(q); }); return o; };
+      const mk = [{ i: E, label: "Entry", color: brand, above: false }];
+      if (a.ex) mk.push({ i: a.ex.i, label: "% exit", color: gold, above: false }); if (b.ex) mk.push({ i: b.ex.i, label: "ATR exit", color: "#a855f7" });
+      tsc.update({ lines: [{ points: stepify(a.pts), color: gold, width: 2 }, { points: stepify(b.pts), color: "#a855f7", width: 2 }], markers: mk });
+      const res = x => x.ex ? x.ex.px / entry - 1 : tsd[tsd.length - 1].c / entry - 1;
+      const pc = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+      $("#ts-a").textContent = pc(res(a)); $("#ts-b").textContent = pc(res(b));
+      $("#ts-c").textContent = pc(Math.max(...tsd.slice(E).map(x => x.h)) / entry - 1);
+    }
+    SS.bindRange($("#ts-p"), trail); SS.bindRange($("#ts-k"), trail);
+
+    // ---- options multi-leg (Black-Scholes)
+    const N = x => { const t = 1 / (1 + .2316419 * Math.abs(x)); const dd = .3989423 * Math.exp(-x * x / 2); const p = dd * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
+    function bs(type, S, K, v, T, r) { const d1 = (Math.log(S / K) + (r + v * v / 2) * T) / (v * Math.sqrt(T)), d2 = d1 - v * Math.sqrt(T); return type === "C" ? S * N(d1) - K * Math.exp(-r * T) * N(d2) : K * Math.exp(-r * T) * N(-d2) - S * N(-d1); }
+    const FO = {
+      "Bull call spread": w => [[1, "C", 0], [-1, "C", w]], "Bear put spread": w => [[1, "P", 0], [-1, "P", -w]],
+      "Long straddle": () => [[1, "C", 0], [1, "P", 0]], "Long strangle": w => [[1, "C", w], [1, "P", -w]],
+      "Iron condor": w => [[1, "P", -2 * w], [-1, "P", -w], [-1, "C", w], [1, "C", 2 * w]], "Butterfly": w => [[1, "C", -w], [-2, "C", 0], [1, "C", w]],
+      "Covered call": w => [[1, "S", 0], [-1, "C", w]]
+    };
+    const FOnote = {
+      "Bull call spread": "Moderately bullish. Buy a call and sell a higher-strike call to cut the cost. Both profit and loss are capped.",
+      "Bear put spread": "Moderately bearish. Buy a put and sell a lower-strike put. Capped risk and reward.",
+      "Long straddle": "Bet on a BIG move in either direction (e.g. before earnings). You lose if the stock stays still, because time decay eats the premium.",
+      "Long strangle": "Like a straddle but cheaper, using out-of-the-money strikes. It needs an even bigger move.",
+      "Iron condor": "Bet on the stock staying in a range. You collect premium, and the outer wings cap your loss. A favourite of income traders in calm markets.",
+      "Butterfly": "Bet on the stock finishing near the middle strike. Cheap, with a high payoff if you're precise.",
+      "Covered call": "Own 1 share and sell a call above the price. You earn premium income, but give up the upside beyond the strike."
+    };
+    let foK = "Bull call spread";
+    const foC = new SS.LineChart("#fo-chart", { xLabel: "Stock at expiry $", yFmt: v => (v >= 0 ? "+$" : "-$") + Math.abs(v).toFixed(1), zeroLine: true });
+    $("#fo-tabs").innerHTML = Object.keys(FO).map((k, i) => `<button class="tab ${i ? "" : "active"}" data-k="${k}">${k}</button>`).join("");
+    function fo() {
+      const S = +$("#fo-s").value, v = +$("#fo-v").value / 100, w = +$("#fo-w").value, T = 30 / 365, r = .05, base = Math.round(S);
+      const legs = FO[foK](w).map(([q, t, off]) => { const K = base + off; const prem = t === "S" ? S : bs(t, S, K, v, T, r); return { q, t, K, prem }; });
+      const net = legs.reduce((a, l) => a + l.q * l.prem, 0);
+      const pay = x => legs.reduce((a, l) => a + l.q * ((l.t === "C" ? Math.max(x - l.K, 0) : l.t === "P" ? Math.max(l.K - x, 0) : x) - l.prem), 0);
+      const pts = []; for (let x = S * .6; x <= S * 1.4; x += S * .004) pts.push([x, pay(x)]);
+      foC.update({ series: [{ name: "P/L", pts, color: brand, fill: true, fillTo: 0 }], vlines: [{ x: S, color: gold, label: "Now" }] });
+      $("#fo-legs").innerHTML = `<thead><tr><th>Leg</th><th>Type</th><th>Strike</th><th>Premium (BS)</th></tr></thead><tbody>${legs.map(l => `<tr><td class="${l.q > 0 ? "up-t" : "down-t"}">${l.q > 0 ? "BUY" : "SELL"} ${Math.abs(l.q)}</td><td>${l.t === "C" ? "Call" : l.t === "P" ? "Put" : "Stock"}</td><td>${l.t === "S" ? "—" : "$" + l.K}</td><td>$${l.prem.toFixed(2)}</td></tr>`).join("")}</tbody>`;
+      const ys = pts.map(p => p[1]); const hiSlope = pay(S * 3) - pay(S * 2.9), loSlope = pay(.01) - pay(S * .05);
+      $("#fo-net").textContent = (net > 0 ? "Pay $" : "Receive $") + Math.abs(net).toFixed(2); $("#fo-net").className = "v " + (net > 0 ? "down-t" : "up-t");
+      $("#fo-mp").textContent = hiSlope > 1e-6 ? "Unlimited" : "$" + Math.max(...ys, pay(.01)).toFixed(2);
+      $("#fo-ml").textContent = hiSlope < -1e-6 ? "Unlimited" : "-$" + Math.abs(Math.min(...ys, pay(.01))).toFixed(2);
+      void loSlope;
+      const bes = []; for (let i = 1; i < pts.length; i++) if ((pts[i - 1][1] < 0) !== (pts[i][1] < 0)) bes.push("$" + pts[i][0].toFixed(1));
+      $("#fo-be").textContent = bes.join(" & ") || "—";
+      $("#fo-note").innerHTML = FOnote[foK] + " <span class='muted'>Raise the volatility slider: option premiums rise, so buyers pay more and sellers collect more.</span>";
+    }
+    document.querySelectorAll("#fo-tabs .tab").forEach(t => t.onclick = () => { foK = t.dataset.k; document.querySelectorAll("#fo-tabs .tab").forEach(x => x.classList.toggle("active", x === t)); fo(); });
+    ["#fo-s", "#fo-v", "#fo-w"].forEach(s => SS.bindRange($(s), fo));
+
+    // ---- Monte Carlo
+    const mcC = new SS.LineChart("#mc-chart", { xLabel: "Trade #", yFmt: v => "$" + (v / 1000).toFixed(1) + "k" });
+    let mcSeed = 1;
+    function mc() {
+      const w = +$("#mc-w").value / 100, R = +$("#mc-r").value, k = +$("#mc-k").value / 100; const rr = SS.rng(mcSeed * 131);
+      const series = [], fins = [], dds = []; let ruin = 0, streakMax = 0;
+      for (let p = 0; p < 40; p++) { let e = 10000, pk = e, dd = 0, st = 0; const pts = [[0, e]];
+        for (let t = 1; t <= 100; t++) { const win = rr() < w; e *= 1 + (win ? R * k : -k); st = win ? 0 : st + 1; streakMax = Math.max(streakMax, st); pk = Math.max(pk, e); dd = Math.min(dd, e / pk - 1); pts.push([t, e]); }
+        fins.push(e); dds.push(dd); if (e < 5000) ruin++; series.push({ name: "", pts, color: SS.hexA(e >= 10000 ? up : down, .45), width: 1.2, noTip: true }); }
+      fins.sort((a, b) => a - b); const med = fins[20]; const exp = w * R - (1 - w);
+      mcC.update({ series });
+      const pc = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(0) + "%";
+      $("#mc-stats").innerHTML = `<div class="stat"><div class="k">Expectancy</div><div class="v ${exp >= 0 ? "up-t" : "down-t"}">${exp >= 0 ? "+" : ""}${exp.toFixed(2)}R</div></div>
+        <div class="stat"><div class="k">Median result</div><div class="v">${pc(med / 1e4 - 1)}</div></div>
+        <div class="stat"><div class="k">Unluckiest path</div><div class="v down-t">${pc(fins[0] / 1e4 - 1)}</div></div>
+        <div class="stat"><div class="k">Avg max drawdown</div><div class="v down-t">${(dds.reduce((a, b) => a + b) / 40 * 100).toFixed(0)}%</div></div>
+        <div class="stat"><div class="k">Lost half the account</div><div class="v">${ruin}/40</div></div>
+        <div class="stat"><div class="k">Longest losing streak</div><div class="v">${streakMax}</div></div>`;
+    }
+    ["#mc-w", "#mc-r", "#mc-k"].forEach(s => SS.bindRange($(s), mc)); $("#mc-run").onclick = () => { mcSeed++; mc(); };
+
+    // ---- checklist
+    const cks = document.querySelectorAll("#ck input");
+    cks.forEach(c => c.onchange = () => { const n = [...cks].filter(x => x.checked).length; const o = $("#ck-out"); o.textContent = n === 8 ? "8 / 8 ✅ All clear. Execute your plan and stick to it." : `${n} / 8 checked: ${n >= 6 ? "almost there. Fix the gaps first." : "don't trade yet."}`; o.style.background = n === 8 ? "var(--up-soft)" : "var(--bg-2)"; });
+
+    // ---- quiz
+    SS.mountQuiz($("#quiz-trd"), [
+      { q: "A trader who holds positions for a few days to weeks is a…", opts: ["Scalper", "Swing trader", "Long-term investor", "Market maker"], a: 1, why: "Swing traders capture multi-day 'swings'." },
+      { q: "ATR (Average True Range) tells you…", opts: ["The trend direction", "How much price typically moves (volatility)", "The company's earnings", "The dividend yield"], a: 1, why: "ATR measures volatility only, not direction." },
+      { q: "Price trading above VWAP during the day suggests…", opts: ["Sellers are in control", "Buyers are in control intraday", "The market is closed", "A dividend is due"], a: 1, why: "Above the volume-weighted average means buyers are paying up." },
+      { q: "Yesterday H=110, L=100, C=105. The pivot point is…", opts: ["100", "105", "110", "315"], a: 1, why: "(110 + 100 + 105) ÷ 3 = 105." },
+      { q: "Tweaking a strategy until it perfectly fits past data is called…", opts: ["Diversification", "Overfitting", "Hedging", "Rebalancing"], a: 1, why: "Overfitted strategies usually fail on new data." },
+      { q: "A long straddle profits most when…", opts: ["The stock doesn't move", "The stock makes a big move either way", "Volatility collapses", "Interest rates rise"], a: 1, why: "You own a call and a put, so you need a large move to cover both premiums." },
+      { q: "An iron condor is a bet that the stock will…", opts: ["Crash", "Soar", "Stay within a range", "Be delisted"], a: 2, why: "You collect premium if price stays between the short strikes." },
+      { q: "With the same winning strategy, risking 10% per trade instead of 1%…", opts: ["Is always better", "Greatly raises the chance of a devastating drawdown", "Changes nothing", "Removes losing streaks"], a: 1, why: "Over-betting turns normal losing streaks into account-killers." },
+      { q: "A Telegram group promises 'guaranteed 5% daily returns'. This is…", opts: ["A great deal", "Almost certainly a scam", "Normal for pros", "A regulated product"], a: 1, why: "Guaranteed high returns are the #1 scam red flag." },
+      { q: "A trailing stop on a long position…", opts: ["Moves down when price falls", "Only moves up, locking in gains", "Is the same as a limit buy", "Never triggers"], a: 1, why: "It ratchets up with price and never loosens." }
+    ], "trading", { title: "Level 7 Quiz" });
+  });
+  </script>
+</body>
+</html>

@@ -21,6 +21,12 @@
     { id: "advanced", href: "advanced.html", icon: "🚀", title: "Level 5 · Advanced & Pro Skills", short: "Advanced", color: "#fee2e2",
       blurb: "Compounding, risk management, position sizing, diversification, options, futures, psychology & building a plan.",
       lessons: ["compounding", "risk-reward", "position-sizing", "diversification", "options", "futures-short", "market-cycles", "psychology", "trading-plan"] },
+    { id: "investing", href: "investing.html", icon: "🧺", title: "Level 6 · Investing Playbook", short: "Investing", color: "#ccfbf1",
+      blurb: "Asset classes, mutual funds & ETFs, SIPs, bonds, asset allocation, rebalancing, investing styles, corporate actions, risk metrics, taxes & goals.",
+      lessons: ["asset-classes", "funds", "sip", "bonds", "allocation", "rebalancing", "styles", "corporate-actions", "risk-metrics", "goals-taxes"] },
+    { id: "trading", href: "trading.html", icon: "⚡", title: "Level 7 · Trading Playbook", short: "Trading", color: "#ffedd5",
+      blurb: "Trading styles, sessions & gaps, Stochastic/ATR/VWAP/OBV/Supertrend, pivots, 5 strategies, a backtester, ATR stops, F&O spreads, journaling & algo trading.",
+      lessons: ["trading-styles", "sessions", "more-indicators", "pivots", "strategies", "backtester", "atr-stops", "fo-strategies", "journal", "algo-safety"] },
     { id: "practice", href: "practice.html", icon: "🎮", title: "Practice Arena", short: "Practice", color: "#fce7f3",
       blurb: "Paper-trade on a live-simulated market, play candle & pattern games and take the final exam.",
       lessons: ["sim", "candle-game", "trend-game", "final-exam"] }
@@ -336,7 +342,39 @@
     "Operating Margin": "Operating profit ÷ revenue. How many cents of each sales dollar remain after running the business.",
     "Current Ratio": "Current assets ÷ current liabilities. Above 1 means short-term bills can be covered.",
     "Implied Volatility": "The market's expectation of future volatility, baked into option prices.",
-    "Hedging": "Taking a position to reduce the risk of another, like insurance for your portfolio."
+    "Hedging": "Taking a position to reduce the risk of another, like insurance for your portfolio.",
+    "SIP": "Systematic Investment Plan: automatically investing a fixed amount every month (common term in India).",
+    "NAV": "Net Asset Value: a fund's total assets minus liabilities, divided by its units. The per-unit price of a mutual fund.",
+    "Expense Ratio": "The yearly fee a fund charges, as a % of your money. 1% a year on $10,000 = $100 a year.",
+    "Index Fund": "A fund that simply copies an index like the S&P 500 or Nifty 50, usually with very low fees.",
+    "Asset Allocation": "How you split money between asset classes such as stocks, bonds, cash and gold.",
+    "Rebalancing": "Periodically selling what grew too big and buying what lagged, to return to your target mix.",
+    "Bond": "A loan you make to a government or company in exchange for regular interest and your money back at maturity.",
+    "Coupon": "The fixed interest a bond pays, as a % of its face value.",
+    "Yield": "The return an investment pays as a % of its price. For bonds, the yield moves opposite to the price.",
+    "Duration": "How sensitive a bond's price is to interest-rate changes. Longer duration = bigger price swings.",
+    "Sharpe Ratio": "(Return − risk-free rate) ÷ volatility. Return earned per unit of risk.",
+    "Max Drawdown": "The largest peak-to-trough fall of an investment before it recovered.",
+    "Bonus Issue": "Free extra shares given to existing shareholders (e.g. 1:1). The price adjusts so total value is unchanged.",
+    "Rights Issue": "An offer letting existing shareholders buy new shares, usually at a discount.",
+    "Lock-up Period": "A period after an IPO when insiders can't sell. Its end can bring selling pressure.",
+    "Scalping": "Ultra-short-term trading that aims to grab tiny profits many times a day.",
+    "Day Trading": "Opening and closing trades within the same day, with nothing held overnight. Also called intraday.",
+    "Swing Trading": "Holding trades for days to weeks to capture price 'swings'.",
+    "ATR": "Average True Range: the average size of a period's price range, including gaps. A volatility measure.",
+    "Stochastic": "An oscillator showing where the close sits within the recent high-low range (0–100).",
+    "VWAP": "Volume-Weighted Average Price: the day's average price weighted by volume. An institutional benchmark.",
+    "OBV": "On-Balance Volume: a running total adding volume on up days and subtracting it on down days.",
+    "Supertrend": "A trend-following line placed a multiple of ATR away from price that flips on closes through it.",
+    "Pivot Point": "A level calculated from the previous day's high, low and close (H+L+C)/3, with support/resistance levels around it.",
+    "Backtest": "Testing a trading strategy's rules on historical data to see how it would have performed.",
+    "Overfitting": "Tuning a strategy so closely to past data that it fails on new data.",
+    "Trailing Stop": "A stop-loss that moves up with the price (for a long position) but never down.",
+    "Straddle": "Buying a call and a put at the same strike. It profits from a big move in either direction.",
+    "Iron Condor": "A four-option strategy that profits if a stock stays within a range, with capped risk.",
+    "Profit Factor": "Gross profits ÷ gross losses of a trading system. Above 1 means it made money.",
+    "Monte Carlo Simulation": "Running many random scenarios to see the range of possible outcomes, not just the average.",
+    "Pump and Dump": "A scam where promoters hype a cheap stock to push its price up, then sell to the buyers they lured in."
   };
 
   function initGlossaryTips() {
@@ -430,6 +468,41 @@
       const signal = line.map((_, i) => i < firstIdx ? null : sigRaw[i - firstIdx]);
       const hist = line.map((v, i) => v != null && signal[i] != null ? v - signal[i] : null);
       return { line, signal, hist };
+    },
+    atr(data, n) {
+      n = n || 14; const out = []; let a = null;
+      data.forEach((d, i) => {
+        const tr = i ? Math.max(d.h - d.l, Math.abs(d.h - data[i - 1].c), Math.abs(d.l - data[i - 1].c)) : d.h - d.l;
+        a = a == null ? tr : (a * (n - 1) + tr) / n; out.push(i >= n - 1 ? a : null);
+      });
+      return out;
+    },
+    stoch(data, n, s) {
+      n = n || 14; s = s || 3; const k = data.map((d, i) => {
+        if (i < n - 1) return null; const w = data.slice(i - n + 1, i + 1);
+        const hh = Math.max(...w.map(x => x.h)), ll = Math.min(...w.map(x => x.l)); return hh === ll ? 50 : (d.c - ll) / (hh - ll) * 100;
+      });
+      const dl = k.map((_, i) => { if (i < n + s - 2) return null; let t = 0; for (let j = i - s + 1; j <= i; j++) t += k[j]; return t / s; });
+      return { k, d: dl };
+    },
+    vwap(data, session) {
+      session = session || 1e9; let pv = 0, v = 0;
+      return data.map((d, i) => { if (i % session === 0) { pv = 0; v = 0; } const tp = (d.h + d.l + d.c) / 3; pv += tp * d.v; v += d.v; return pv / v; });
+    },
+    obv(data) { let o = 0; return data.map((d, i) => { if (i) o += d.c > data[i - 1].c ? d.v : d.c < data[i - 1].c ? -d.v : 0; return o; }); },
+    supertrend(data, n, m) {
+      n = n || 10; m = m || 3; const a = TA.atr(data, n); const out = []; const dir = [];
+      let fu = null, fl = null, tr = 1;
+      data.forEach((d, i) => {
+        if (a[i] == null) { out.push(null); dir.push(null); return; }
+        const mid = (d.h + d.l) / 2, bu = mid + m * a[i], bl = mid - m * a[i];
+        const pc = data[i - 1].c;
+        fu = fu == null || bu < fu || pc > fu ? bu : fu;
+        fl = fl == null || bl > fl || pc < fl ? bl : fl;
+        if (tr === 1 && d.c < fl) tr = -1; else if (tr === -1 && d.c > fu) tr = 1;
+        out.push(tr === 1 ? fl : fu); dir.push(tr);
+      });
+      return { line: out, dir };
     },
     bollinger(vals, n, k) {
       n = n || 20; k = k || 2; const mid = TA.sma(vals, n);

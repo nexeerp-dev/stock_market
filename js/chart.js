@@ -160,7 +160,10 @@
       }
 
       // moving averages
-      ov.forEach(x => this._path(x.vals, x.color || C.gold, x.width || 2, x.dash));
+      ov.forEach(x => {
+        if (x.colors) { for (let i = 1; i < x.vals.length; i++) { if (x.vals[i] == null || x.vals[i - 1] == null || x.colors[i] !== x.colors[i - 1]) continue; c.beginPath(); c.moveTo(this.xOf(i - 1), this.yOf(x.vals[i - 1])); c.lineTo(this.xOf(i), this.yOf(x.vals[i])); c.strokeStyle = x.colors[i]; c.lineWidth = x.width || 2.5; c.stroke(); } }
+        else this._path(x.vals, x.color || C.gold, x.width || 2, x.dash);
+      });
 
       // custom lines
       o.lines.forEach(l => {
@@ -225,6 +228,16 @@
         this._path(r, C.brand, 1.8, null, map);
         c.fillStyle = C.ink; c.font = "bold 11px " + css("--font-body"); c.fillText("RSI(" + (o.rsiPeriod || 14) + ")", L.left + 6, pt + 8);
         this._paneVals = i => r[i] != null ? "RSI " + r[i].toFixed(1) : "";
+      } else if (o.pane === "custom" && o.paneSeries) {
+        let lo = Infinity, hi = -Infinity;
+        if (o.paneRange) { lo = o.paneRange[0]; hi = o.paneRange[1]; }
+        else o.paneSeries.forEach(sr => sr.vals.forEach(v => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+        if (hi === lo) hi = lo + 1;
+        const map = v => pt + (hi - v) / (hi - lo) * ph;
+        (o.paneLevels || []).forEach(v => { c.strokeStyle = C.grid; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(L.left, map(v) + .5); c.lineTo(L.right, map(v) + .5); c.stroke(); c.setLineDash([]); c.fillStyle = C.muted; c.font = "11px " + css("--font-mono"); c.fillText(v, L.right + 6, map(v)); });
+        o.paneSeries.forEach(sr => this._path(sr.vals, sr.color || C.brand, sr.width || 1.8, sr.dash, map));
+        c.fillStyle = C.ink; c.font = "bold 11px " + css("--font-body"); c.fillText(o.paneTitle || "", L.left + 6, pt + 8);
+        this._paneVals = i => o.paneSeries.map(sr => sr.vals[i] != null ? `${sr.name || ""} ${sr.vals[i].toFixed(Math.abs(sr.vals[i]) > 1000 ? 0 : 2)}` : "").join(" · ");
       } else if (o.pane === "macd") {
         const m = TA().macd(closes);
         let mx = 0; [m.line, m.signal, m.hist].forEach(a => a.forEach(v => { if (v != null) mx = Math.max(mx, Math.abs(v)); }));
@@ -301,6 +314,7 @@
         c.strokeStyle = C.muted; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(this.mx, T); c.lineTo(this.mx, B); c.stroke(); c.setLineDash([]);
         let html = `<b>${o.xLabel} ${o.xFmt(Math.round(xv * 100) / 100)}</b>`;
         o.series.forEach(s => {
+          if (s.noTip) return;
           let best = s.pts[0]; s.pts.forEach(p => { if (Math.abs(p[0] - xv) < Math.abs(best[0] - xv)) best = p; });
           c.fillStyle = s.color; c.beginPath(); c.arc(X(best[0]), Y(best[1]), 4, 0, 7); c.fill();
           html += `<br><span style="color:${s.color}">●</span> ${s.name}: ${o.yFmt(best[1])}`;

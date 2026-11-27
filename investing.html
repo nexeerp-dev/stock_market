@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level 6 · Investing Playbook — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .bubble { cursor: pointer; transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+    .bubble:hover, .bubble.sel { transform: scale(1.15); }
+    #ac-svg text { font: 800 12px var(--font-body); fill: var(--ink); pointer-events: none; }
+    #ac-svg .ax { font: 700 12px var(--font-body); fill: var(--muted); }
+    .pie-legend div { display: flex; align-items: center; gap: 8px; font-weight: 800; margin: 6px 0; }
+    .pie-legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+    .seesaw { transition: transform .5s cubic-bezier(.2,.8,.2,1); transform-origin: 200px 120px; }
+    .radio-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .radio-row label { padding: 8px 12px; border-radius: 12px; background: var(--bg-2); font-weight: 700; cursor: pointer; font-size: .92rem; }
+    .radio-row input { accent-color: var(--brand); margin-right: 6px; }
+  </style>
+</head>
+<body data-level="investing">
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">Level 6 · 🧺 Investor's toolkit</span>
+      <h1>Investing Playbook</h1>
+      <p class="lead" style="max-width:740px">Everything a long-term investor needs beyond picking single stocks: the different types of investment, funds and ETFs, SIPs, bonds, building and rebalancing a portfolio, investing styles, corporate actions, risk measures, inflation, taxes and goals.</p>
+      <div class="pill-list"><span class="chip" data-level-progress>0% complete</span><span class="chip">⏱ ~50 min</span><span class="chip">10 lessons + quiz</span></div>
+    </div>
+  </header>
+
+  <div class="container lesson-layout" style="padding-top:28px">
+    <aside class="toc card" style="padding:12px"><ol></ol></aside>
+    <main>
+
+      <section class="lesson" id="asset-classes" data-title="Asset classes">
+        <h2><span class="num">1</span> The investment menu: asset classes</h2>
+        <p>Stocks are just one dish on the menu. Each <strong>asset class</strong> has its own mix of risk and reward. The golden rule: <strong>higher expected return comes with higher risk</strong>. There is no free lunch, and anyone promising high returns with no risk is selling something.</p>
+        <div class="widget">
+          <div class="widget-title">🗺️ Risk–return map <span class="chip">Click a bubble</span></div>
+          <svg id="ac-svg" viewBox="0 0 640 380" class="illus" role="img" aria-label="Asset classes plotted by risk and return"></svg>
+          <div class="pat-detail" id="ac-info">👆 Click a bubble to learn about that asset class.</div>
+          <p class="muted" style="margin:8px 0 0">Positions are approximate and for teaching only. They are based on long-run historical behaviour, which can change.</p>
+        </div>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>A piggy bank (cash) is super safe but grows slowly. A lemonade stand (stocks) can grow a lot, but some summers it rains. A rollercoaster lottery ticket (crypto) might zoom up or crash down. Smart investors mix a few of these together.</p></div>
+      </section>
+
+      <section class="lesson" id="funds" data-title="Mutual funds & ETFs">
+        <h2><span class="num">2</span> Mutual funds, index funds & ETFs</h2>
+        <p>Funds pool money from thousands of investors and buy a basket of investments. You own a slice of the basket. A fund's per-unit value is its <strong>NAV</strong> (net asset value) = total assets ÷ units.</p>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th></th><th>Active mutual fund</th><th>Index fund</th><th>ETF</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Who picks stocks?</strong></td><td>A fund manager</td><td>Copies an index automatically</td><td>Usually copies an index</td></tr>
+            <tr><td><strong>How you trade it</strong></td><td>Once a day, at that day's NAV</td><td>Once a day, at that day's NAV</td><td>All day on the exchange, like a stock</td></tr>
+            <tr><td><strong>Typical yearly fee</strong></td><td>Higher (often 0.5–2%)</td><td>Very low (often 0.03–0.3%)</td><td>Very low (often 0.03–0.5%)</td></tr>
+            <tr><td><strong>Goal</strong></td><td>Beat the market</td><td>Match the market</td><td>Match the market (mostly)</td></tr>
+          </tbody></table></div>
+        <div class="widget">
+          <div class="widget-title">💸 How fees eat your money <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Monthly investment <output></output></label><input type="range" id="fee-m" min="50" max="2000" step="50" value="300" data-fmt="${}"></div>
+            <div class="control"><label>Market return / yr <output></output></label><input type="range" id="fee-r" min="4" max="12" step=".5" value="8" data-fmt="{}%"></div>
+            <div class="control"><label>Years <output></output></label><input type="range" id="fee-y" min="5" max="40" value="30"></div>
+          </div>
+          <div id="fee-chart" class="chart-box"></div>
+          <p id="fee-note" style="font-weight:700;margin:10px 0 0"></p>
+        </div>
+        <div class="pro"><b class="label">Pro note — Bogle's insight</b><p>John Bogle founded Vanguard and launched the first index fund for ordinary investors in 1976. He argued that investors as a group earn the market's return <em>minus costs</em>. So the cheapest way to own the whole market beats most expensive attempts to beat it. S&amp;P's long-running SPIVA scorecards keep showing that most active funds trail their benchmark over 10 or more years.</p></div>
+      </section>
+
+      <section class="lesson" id="sip" data-title="SIP & regular investing">
+        <h2><span class="num">3</span> SIP: investing a little, every month</h2>
+        <p>A <strong>SIP</strong> (Systematic Investment Plan, the term used in India) or a <strong>regular monthly investment</strong> (as it's called elsewhere) automatically invests a fixed amount every month. It's dollar-cost averaging on autopilot. A <strong>step-up SIP</strong> raises the amount each year as your income grows.</p>
+        <div class="widget">
+          <div class="widget-title">🧮 SIP calculator <span class="chip">Two modes</span></div>
+          <div class="tabs" id="sip-tabs"><button class="tab active" data-m="grow">What will I get?</button><button class="tab" data-m="need">How much do I need to invest?</button></div>
+          <div class="controls">
+            <div class="control" id="sip-amt-c"><label>Monthly SIP <output></output></label><input type="range" id="sip-a" min="500" max="50000" step="500" value="5000" data-fmt="{}"></div>
+            <div class="control" id="sip-goal-c" style="display:none"><label>Goal amount <output></output></label><input type="range" id="sip-goal" min="100000" max="50000000" step="100000" value="5000000" data-fmt="{}"></div>
+            <div class="control"><label>Expected return / yr <output></output></label><input type="range" id="sip-r" min="4" max="15" step=".5" value="11" data-fmt="{}%"></div>
+            <div class="control"><label>Years <output></output></label><input type="range" id="sip-y" min="1" max="40" value="20"></div>
+            <div class="control"><label>Yearly step-up <output></output></label><input type="range" id="sip-s" min="0" max="15" value="10" data-fmt="{}%"></div>
+          </div>
+          <div id="sip-chart" class="chart-box"></div>
+          <div class="stat-row" id="sip-stats"></div>
+          <p class="muted" style="margin:8px 0 0">The calculator works in any currency: think ₹, $, £ or €. Returns are assumptions, not promises.</p>
+        </div>
+      </section>
+
+      <section class="lesson" id="bonds" data-title="Bonds">
+        <h2><span class="num">4</span> Bonds: lending money for interest</h2>
+        <p>When you buy a <strong>bond</strong>, you <em>lend</em> money to a government or company. They pay you interest (the <strong>coupon</strong>) and return your money (the <strong>face value</strong>) at <strong>maturity</strong>. Bonds are usually steadier than stocks, but they can still lose value.</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Your friend borrows $100 and promises $5 every year plus the $100 back in 5 years. That promise is a bond. If new friends start offering $8 a year for the same deal, your $5 promise looks worse. Nobody would pay you the full $100 for it anymore. So when interest rates go <strong>up</strong>, old bond prices go <strong>down</strong>.</p></div>
+        <div class="widget">
+          <div class="widget-title">⚖️ The bond seesaw <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Coupon rate <output></output></label><input type="range" id="bd-c" min="1" max="10" step=".5" value="5" data-fmt="{}%"></div>
+            <div class="control"><label>Years to maturity <output></output></label><input type="range" id="bd-n" min="1" max="30" value="10"></div>
+            <div class="control"><label>Market interest rate (yield) <output></output></label><input type="range" id="bd-y" min="1" max="12" step=".25" value="7" data-fmt="{}%"></div>
+          </div>
+          <svg viewBox="0 0 400 170" class="illus" style="max-width:520px;margin:auto">
+            <polygon points="190,165 210,165 200,125" fill="var(--muted)"/>
+            <g class="seesaw" id="bd-saw">
+              <rect x="40" y="114" width="320" height="10" rx="5" fill="var(--brand)"/>
+              <circle cx="70" cy="96" r="18" fill="var(--down)"/><text x="70" y="101" text-anchor="middle" fill="#fff" style="font:800 11px var(--font-body)">RATE</text>
+              <circle cx="330" cy="96" r="18" fill="var(--up)"/><text x="330" y="101" text-anchor="middle" fill="#fff" style="font:800 11px var(--font-body)">PRICE</text>
+            </g>
+          </svg>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Bond price (face $1,000)</div><div class="v" id="bd-p"></div></div>
+            <div class="stat"><div class="k">Trading at</div><div class="v" id="bd-t"></div></div>
+            <div class="stat"><div class="k">If rates rise 1%</div><div class="v down-t" id="bd-d"></div></div>
+          </div>
+          <p class="muted" style="margin:8px 0 0">Longer bonds swing more when rates change. That sensitivity is called <strong>duration</strong>.</p>
+        </div>
+        <div class="formula">Price = Σ Coupon ÷ (1 + y)<sup>t</sup> + Face ÷ (1 + y)<sup>n</sup></div>
+        <div class="grid grid-3">
+          <div class="card"><h3>🏛️ Government bonds</h3><p class="mb-0">Treasuries, gilts, G-secs. Lowest credit risk in their own currency.</p></div>
+          <div class="card"><h3>🏢 Corporate bonds</h3><p class="mb-0">Pay more because the company might default. Credit ratings (AAA → junk) grade the risk.</p></div>
+          <div class="card"><h3>🛡️ Inflation-linked</h3><p class="mb-0">TIPS (US) and index-linked gilts (UK) adjust for inflation to protect your buying power.</p></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="allocation" data-title="Asset allocation">
+        <h2><span class="num">5</span> Asset allocation: your personal recipe</h2>
+        <p><strong>Asset allocation</strong> is how you split money between stocks, bonds, cash and other assets. It drives most of your portfolio's ups and downs. It should fit your <strong>time horizon</strong>, your <strong>goals</strong> and how well you <strong>sleep</strong> when markets crash.</p>
+        <div class="widget">
+          <div class="widget-title">🥧 Allocation builder <span class="chip">Answer 3 questions</span></div>
+          <div class="control"><label>Your age <output></output></label><input type="range" id="al-age" min="12" max="80" value="25"></div>
+          <p style="margin:12px 0 6px;font-weight:800">When will you need this money?</p>
+          <div class="radio-row" id="al-h"><label><input type="radio" name="h" value="-20">Within 3 years</label><label><input type="radio" name="h" value="-5">3–10 years</label><label><input type="radio" name="h" value="10" checked>10+ years</label></div>
+          <p style="margin:12px 0 6px;font-weight:800">Your portfolio falls 30% in a crash. You…</p>
+          <div class="radio-row" id="al-r"><label><input type="radio" name="r" value="-20">😱 Sell everything</label><label><input type="radio" name="r" value="0" checked>😐 Hold and wait</label><label><input type="radio" name="r" value="10">🤑 Buy more</label></div>
+          <div class="split" style="margin-top:16px;gap:20px">
+            <svg viewBox="0 0 200 200" id="al-pie" style="max-width:240px;margin:auto"></svg>
+            <div><div class="pie-legend" id="al-leg"></div><p id="al-note" style="font-weight:700"></p></div>
+          </div>
+        </div>
+        <div class="pro"><b class="label">Rules of thumb (not rules!)</b><p>"110 minus your age in stocks" is one rough starting point. <strong>Target-date funds</strong> shift from stocks to bonds automatically as a goal year approaches. Keep an <strong>emergency fund</strong> (often 3–6 months of expenses) in cash before you invest. A licensed adviser can tailor this to you.</p></div>
+      </section>
+
+      <section class="lesson" id="rebalancing" data-title="Rebalancing">
+        <h2><span class="num">6</span> Rebalancing: keeping your recipe on track</h2>
+        <p>Over time, your winners grow and your mix drifts. A 60% stocks / 40% bonds portfolio can quietly become 80/20 after a long rally, which is much riskier than you planned. <strong>Rebalancing</strong> means periodically selling some of what went up and buying what lagged, to get back to target. It's a built-in "buy low, sell high" habit.</p>
+        <div class="widget">
+          <div class="widget-title">🔁 Rebalancing simulator <span class="chip">60/40 portfolio</span></div>
+          <div class="controls"><button class="btn btn-primary btn-sm" id="rb-new">🎲 New 20-year history</button></div>
+          <div id="rb-chart" class="chart-box"></div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Never rebalanced: final stock %</div><div class="v" id="rb-a"></div></div>
+            <div class="stat"><div class="k">Rebalanced yearly: final value</div><div class="v" id="rb-b"></div></div>
+            <div class="stat"><div class="k">Never rebalanced: final value</div><div class="v" id="rb-c"></div></div>
+            <div class="stat"><div class="k">Worst year (never / yearly)</div><div class="v" id="rb-d" style="font-size:1.05rem"></div></div>
+          </div>
+          <p class="muted" style="margin:8px 0 0">The chart shows the stock share of each portfolio. Rebalancing's main job is to <strong>control risk</strong>. It doesn't always earn more.</p>
+        </div>
+      </section>
+
+      <section class="lesson" id="styles" data-title="Investing styles">
+        <h2><span class="num">7</span> Investing styles and the legends behind them</h2>
+        <div class="grid grid-3">
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🏷️</div><h3>Value</h3><span class="flip-hint">Benjamin Graham</span></div><div class="flip-face back"><p>Buy businesses for less than they're worth, with a margin of safety. Graham's books <em>Security Analysis</em> (1934) and <em>The Intelligent Investor</em> (1949) founded the approach.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🏰</div><h3>Quality at a fair price</h3><span class="flip-hint">Warren Buffett & Charlie Munger</span></div><div class="flip-face back"><p>"It's far better to buy a wonderful company at a fair price than a fair company at a wonderful price." Moats, great managers and holding for decades.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🚀</div><h3>Growth</h3><span class="flip-hint">Philip Fisher</span></div><div class="flip-face back"><p>Find companies that can grow sales and profits for many years. Fisher's "scuttlebutt" method meant talking to customers, suppliers and competitors.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🛒</div><h3>GARP</h3><span class="flip-hint">Peter Lynch</span></div><div class="flip-face back"><p>Growth At a Reasonable Price, often judged with the PEG ratio. Lynch said "invest in what you know" and ran Fidelity's Magellan fund from 1977 to 1990.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🧺</div><h3>Passive / index</h3><span class="flip-hint">John Bogle</span></div><div class="flip-face back"><p>Don't look for the needle, buy the haystack. Own the whole market cheaply and hold it.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🏄</div><h3>Momentum</h3><span class="flip-hint">Trend followers</span></div><div class="flip-face back"><p>Buy what's been rising, sell what's been falling. Academically documented (Jegadeesh &amp; Titman, 1993), but it can crash hard when trends reverse.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">💵</div><h3>Dividend / income</h3><span class="flip-hint">Income investors</span></div><div class="flip-face back"><p>Own steady businesses that pay and grow dividends, such as "dividend aristocrats" that have raised payouts for 25+ years in a row.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🔄</div><h3>Contrarian</h3><span class="flip-hint">John Templeton</span></div><div class="flip-face back"><p>"Buy at the point of maximum pessimism." Go against the crowd when fear is extreme. Templeton famously bought cheap stocks across the market in 1939.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🌍</div><h3>Macro</h3><span class="flip-hint">George Soros, Ray Dalio</span></div><div class="flip-face back"><p>Bet on big economic themes such as interest rates, currencies and commodities. Dalio's "All Weather" idea balances assets for different economic seasons.</p></div></div></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="corporate-actions" data-title="Corporate actions & IPOs">
+        <h2><span class="num">8</span> Corporate actions & IPO investing</h2>
+        <p>Companies sometimes change their shares in ways that confuse beginners. The key insight: most of these actions <strong>don't change the value of what you own</strong>. They just slice the pizza differently.</p>
+        <div class="widget">
+          <div class="widget-title">✂️ Corporate action simulator</div>
+          <div class="controls">
+            <div class="control"><label>Shares you own</label><input type="number" id="ca-sh" value="100"></div>
+            <div class="control"><label>Price before ($)</label><input type="number" id="ca-p" value="900"></div>
+            <div class="control"><label>Action</label><select id="ca-a">
+              <option value="split2">Stock split 2-for-1</option><option value="split5">Stock split 5-for-1</option><option value="rev">Reverse split 1-for-10</option>
+              <option value="bonus">Bonus issue 1:1 (India)</option><option value="div">Dividend $20/share (ex-date)</option><option value="rights">Rights issue 1-for-4 at $700</option></select></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Shares after</div><div class="v" id="ca-s2"></div></div>
+            <div class="stat"><div class="k">Price after (approx.)</div><div class="v" id="ca-p2"></div></div>
+            <div class="stat"><div class="k">Your total value</div><div class="v" id="ca-v"></div></div>
+          </div>
+          <p id="ca-note" style="font-weight:700;margin:10px 0 0"></p>
+        </div>
+        <h3>Investing in IPOs</h3>
+        <div class="grid grid-2">
+          <div class="card"><h3>✅ Why people like them</h3><p class="mb-0">A chance to own a company early, and some IPOs "pop" on listing day.</p></div>
+          <div class="card"><h3>⚠️ Watch out</h3><p class="mb-0">Hype and limited history. The sellers (founders, early investors) know far more than you. <strong>Lock-up expiry</strong> (often months later) can bring heavy selling. Research such as Jay Ritter's has found IPOs on average underperform comparable stocks over the following years. Read the prospectus (red herring / S-1) first.</p></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="risk-metrics" data-title="Risk metrics">
+        <h2><span class="num">9</span> Measuring risk like a pro</h2>
+        <p>Return alone means nothing without risk. Two funds can both earn 10% a year while one takes you on a terrifying rollercoaster. These metrics tell them apart:</p>
+        <div class="grid grid-2">
+          <div class="card"><h3>📏 Volatility (std. deviation)</h3><p class="mb-0">How widely returns swing around their average. Higher means a bumpier ride.</p></div>
+          <div class="card"><h3>🕳️ Max drawdown</h3><p class="mb-0">The biggest fall from a peak to a low. "How much could I have been down at the worst moment?"</p></div>
+          <div class="card"><h3>⚖️ Sharpe ratio</h3><p class="mb-0">(Return − risk-free rate) ÷ volatility. Return per unit of risk (William Sharpe, 1966). Above 1 is generally considered good.</p></div>
+          <div class="card"><h3>🔗 Beta</h3><p class="mb-0">Sensitivity to the market. A beta of 1.3 means the investment tends to move about 30% more than the market. 0.7 means it moves less.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">🔬 Compare two funds <span class="chip">10-year simulation</span></div>
+          <div class="controls"><button class="btn btn-primary btn-sm" id="rm-new">🎲 New history</button></div>
+          <div id="rm-chart" class="chart-box"></div>
+          <div class="table-wrap"><table class="tbl" id="rm-tbl"></table></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="goals-taxes" data-title="Inflation, goals & taxes">
+        <h2><span class="num">10</span> Inflation, goals & taxes</h2>
+        <p><span class="gloss" data-term="Inflation">Inflation</span> quietly shrinks money. Investing is mostly about <strong>beating inflation</strong> so your future self can afford the same things.</p>
+        <div class="widget">
+          <div class="widget-title">🎈 Inflation machine</div>
+          <div class="controls">
+            <div class="control"><label>Cost today <output></output></label><input type="range" id="in-c" min="100" max="100000" step="100" value="10000" data-fmt="{}"></div>
+            <div class="control"><label>Inflation / yr <output></output></label><input type="range" id="in-r" min="1" max="10" step=".5" value="5" data-fmt="{}%"></div>
+            <div class="control"><label>Years <output></output></label><input type="range" id="in-y" min="1" max="40" value="20"></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Future cost</div><div class="v down-t" id="in-f"></div></div>
+            <div class="stat"><div class="k">Cash under the mattress buys</div><div class="v" id="in-m"></div></div>
+          </div>
+        </div>
+        <h3>Build your plan in this order</h3>
+        <div class="timeline" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+          <div class="card reveal"><div class="big-num">1</div><strong>Emergency fund</strong><p class="mb-0">3–6 months of expenses in safe, easy-to-reach savings.</p></div>
+          <div class="card reveal"><div class="big-num">2</div><strong>Kill expensive debt</strong><p class="mb-0">Paying off 30% credit-card debt is a guaranteed 30% "return".</p></div>
+          <div class="card reveal"><div class="big-num">3</div><strong>Insurance</strong><p class="mb-0">Health and, if people depend on you, term life cover.</p></div>
+          <div class="card reveal"><div class="big-num">4</div><strong>Tax-advantaged accounts</strong><p class="mb-0">Use the ones your country offers, e.g. 401(k)/IRA in the US, PPF/NPS/ELSS in India, ISA/SIPP in the UK.</p></div>
+          <div class="card reveal"><div class="big-num">5</div><strong>Goal buckets</strong><p class="mb-0">Short-term goals in safer assets; long-term goals in growth assets.</p></div>
+        </div>
+        <div class="tip" style="margin-top:18px"><b class="label">Tax basics (they vary by country!)</b><p>Many countries tax <strong>short-term</strong> gains (assets held under a set period, often one year) more heavily than <strong>long-term</strong> gains. Dividends and interest are usually taxable too. Selling losers to offset gains ("tax-loss harvesting") is legal in many places but has rules. Check your local rules or ask a tax professional. They change often.</p></div>
+      </section>
+
+      <div id="quiz-inv"></div>
+      <div class="center" style="margin:30px 0"><a class="btn btn-primary" href="trading.html">Next: Level 7 · Trading Playbook →</a></div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+    const up = SS.cssVar("--up"), down = SS.cssVar("--down"), brand = SS.cssVar("--brand"), gold = SS.cssVar("--gold");
+    const num = v => Math.abs(v) >= 1e7 ? (v / 1e7).toFixed(2) + " Cr / " + (v / 1e6).toFixed(1) + "M" : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(1) + "k" : v.toFixed(0);
+
+    // ---- asset class map
+    const AC = [
+      { n: "Cash / savings", x: 6, y: 18, r: 22, c: "#94a3b8", d: "Bank deposits, money-market funds. Very safe and easy to reach, but often barely beat (or lose to) inflation. Use for emergencies and short-term needs." },
+      { n: "Govt bonds", x: 18, y: 30, r: 24, c: "#0ea5e9", d: "Loans to governments. Steady income; prices fall when interest rates rise. They often (not always) cushion portfolios when stocks crash." },
+      { n: "Corporate bonds", x: 30, y: 40, r: 22, c: "#06b6d4", d: "Loans to companies. Higher interest than government bonds to pay for default risk. 'Junk' (high-yield) bonds behave more like stocks." },
+      { n: "Gold", x: 40, y: 40, r: 22, c: "#f59e0b", lb: 1, d: "No earnings or dividends, but a classic store of value in crises and against currency weakness. Can go years without gains." },
+      { n: "Real estate / REITs", x: 46, y: 58, r: 24, c: "#a855f7", d: "Property, or REITs (real estate investment trusts) that trade like stocks and pay out most of their rental income." },
+      { n: "Large-cap stocks", x: 60, y: 72, r: 28, c: "#22c55e", d: "Big established companies (e.g. an S&P 500 or Nifty 50 index fund). Historically among the best long-term wealth builders, with deep falls along the way." },
+      { n: "Small-cap stocks", x: 80, y: 86, r: 22, c: "#16a34a", d: "Smaller companies with more room to grow and much more volatility. They can fall faster in crises." },
+      { n: "Emerging markets", x: 80, y: 60, r: 22, c: "#84cc16", lb: 1, d: "Stocks in fast-growing economies. Higher growth potential with currency and political risk." },
+      { n: "Crypto", x: 95, y: 94, r: 22, c: "#ef4444", lb: 1, d: "Highly speculative digital assets with extreme price swings (drops of 70%+ have happened several times). Short history, no earnings, and many scams. Only invest money you can afford to lose entirely." }
+    ];
+    const W = 640, H = 380, X = x => 60 + x / 100 * (W - 90), Y = y => H - 40 - y / 100 * (H - 70);
+    $("#ac-svg").innerHTML = `<line x1="60" y1="${H - 40}" x2="${W - 20}" y2="${H - 40}" stroke="var(--line)" stroke-width="2"/><line x1="60" y1="20" x2="60" y2="${H - 40}" stroke="var(--line)" stroke-width="2"/>
+      <text class="ax" x="${W / 2}" y="${H - 10}" text-anchor="middle">RISK (how bumpy) →</text>
+      <text class="ax" x="20" y="${H / 2}" text-anchor="middle" transform="rotate(-90 20 ${H / 2})">EXPECTED RETURN →</text>
+      ${AC.map((a, i) => `<g class="bubble" data-i="${i}"><circle cx="${X(a.x)}" cy="${Y(a.y)}" r="${a.r}" fill="${a.c}" opacity=".85"/><text x="${X(a.x)}" y="${a.lb ? Y(a.y) + a.r + 16 : Y(a.y) - a.r - 6}" text-anchor="${a.x > 90 ? "end" : "middle"}">${a.n}</text></g>`).join("")}`;
+    $("#ac-svg").querySelectorAll(".bubble").forEach(b => b.onclick = () => { $("#ac-svg").querySelectorAll(".bubble").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); const a = AC[b.dataset.i]; $("#ac-info").innerHTML = `<strong style="font-family:var(--font-display);font-size:1.1rem;color:${a.c}">${a.n}</strong><p style="margin:.3em 0 0;color:var(--ink)">${a.d}</p>`; });
+
+    // ---- fees
+    const feeC = new SS.LineChart("#fee-chart", { xLabel: "Year", yFmt: v => "$" + num(v) });
+    const fIds = ["m", "r", "y"].map(k => $("#fee-" + k));
+    function fees() {
+      const [m, r, y] = fIds.map(x => +x.value); const lvls = [[.1, up, "0.1% fee (index)"], [1, gold, "1% fee"], [2, down, "2% fee"]];
+      const out = lvls.map(([f, c, n]) => { let b = 0; const pts = [[0, 0]]; for (let t = 1; t <= y; t++) { for (let k = 0; k < 12; k++) b = b * (1 + (r - f) / 100 / 12) + m; pts.push([t, b]); } return { name: n, pts, color: c, fin: b }; });
+      feeC.update({ series: out });
+      $("#fee-note").textContent = `After ${y} years: ${out.map(o => o.name.split(" (")[0] + " → $" + num(o.fin)).join(" · ")}. A 2% fee costs you $${num(out[0].fin - out[2].fin)} (${((1 - out[2].fin / out[0].fin) * 100).toFixed(0)}% of your money)!`;
+    }
+    fIds.forEach(x => SS.bindRange(x, fees));
+
+    // ---- SIP
+    let sipMode = "grow";
+    const sipC = new SS.LineChart("#sip-chart", { xLabel: "Year", yFmt: v => num(v) });
+    const sIds = ["a", "goal", "r", "y", "s"].map(k => $("#sip-" + k));
+    function sipRun(m0, r, y, s) { let b = 0, inv = 0, m = m0; const A = [[0, 0]], I = [[0, 0]]; for (let t = 1; t <= y; t++) { for (let k = 0; k < 12; k++) { b = b * (1 + r / 100 / 12) + m; inv += m; } A.push([t, b]); I.push([t, inv]); m *= 1 + s / 100; } return { b, inv, A, I }; }
+    function sip() {
+      const [a, goal, r, y, s] = sIds.map(x => +x.value);
+      let m0 = a;
+      if (sipMode === "need") { const one = sipRun(1, r, y, s).b; m0 = goal / one; }
+      const res = sipRun(m0, r, y, s);
+      sipC.update({ series: [{ name: "Portfolio value", pts: res.A, color: up, fill: true }, { name: "Amount invested", pts: res.I, color: brand, dash: [6, 4] }] });
+      $("#sip-stats").innerHTML = (sipMode === "need" ? `<div class="stat"><div class="k">Start monthly SIP at</div><div class="v up-t">${num(m0)}</div></div>` : "") +
+        `<div class="stat"><div class="k">Total invested</div><div class="v">${num(res.inv)}</div></div><div class="stat"><div class="k">Wealth gained</div><div class="v up-t">${num(res.b - res.inv)}</div></div><div class="stat"><div class="k">Final value</div><div class="v">${num(res.b)}</div></div>`;
+    }
+    sIds.forEach(x => SS.bindRange(x, sip));
+    document.querySelectorAll("#sip-tabs .tab").forEach(t => t.onclick = () => { sipMode = t.dataset.m; document.querySelectorAll("#sip-tabs .tab").forEach(x => x.classList.toggle("active", x === t)); $("#sip-amt-c").style.display = sipMode === "grow" ? "" : "none"; $("#sip-goal-c").style.display = sipMode === "need" ? "" : "none"; sip(); });
+
+    // ---- bonds
+    const bIds = ["c", "n", "y"].map(k => $("#bd-" + k));
+    const bPrice = (c, n, y) => { let p = 0; for (let t = 1; t <= n; t++) p += c * 10 / Math.pow(1 + y / 100, t); return p + 1000 / Math.pow(1 + y / 100, n); };
+    function bond() {
+      const [c, n, y] = bIds.map(x => +x.value); const p = bPrice(c, n, y), p2 = bPrice(c, n, y + 1);
+      $("#bd-p").textContent = SS.money(p); $("#bd-t").textContent = p > 1000.5 ? "Premium ▲" : p < 999.5 ? "Discount ▼" : "Par ="; $("#bd-t").className = "v " + (p > 1000.5 ? "up-t" : p < 999.5 ? "down-t" : "");
+      $("#bd-d").textContent = `${((p2 / p - 1) * 100).toFixed(1)}%`;
+      const tilt = Math.max(-18, Math.min(18, (y - c) * 3.5));
+      $("#bd-saw").style.transform = `rotate(${tilt}deg)`;
+    }
+    bIds.forEach(x => SS.bindRange(x, bond));
+
+    // ---- allocation
+    function alloc() {
+      const age = +$("#al-age").value, h = +document.querySelector("input[name=h]:checked").value, r = +document.querySelector("input[name=r]:checked").value;
+      let st = Math.max(10, Math.min(85, 110 - age + h + r)); const cash = h <= -20 ? 20 : 5; const goldP = 5; st = Math.min(st, 100 - cash - goldP);
+      const bonds = 100 - st - cash - goldP;
+      const parts = [["Stocks", st, "#22c55e"], ["Bonds", bonds, "#0ea5e9"], ["Gold", goldP, "#f59e0b"], ["Cash", cash, "#94a3b8"]];
+      let a0 = 0; const C = 2 * Math.PI * 50;
+      $("#al-pie").innerHTML = parts.map(([n, p, c]) => { const s = `<circle cx="100" cy="100" r="50" fill="none" stroke="${c}" stroke-width="100" stroke-dasharray="${C * p / 100} ${C}" stroke-dashoffset="${-C * a0 / 100}" transform="rotate(-90 100 100)" style="transition:all .5s"/>`; a0 += p; return s; }).join("");
+      $("#al-leg").innerHTML = parts.map(([n, p, c]) => `<div><i style="background:${c}"></i>${n}: ${p}%</div>`).join("");
+      $("#al-note").textContent = st >= 75 ? "🚀 Growth-focused: expect big swings (a 30–40% fall in a bad year is possible), with the highest long-run potential." : st >= 50 ? "⚖️ Balanced: solid growth with a softer ride." : "🛡️ Conservative: steadier, but returns may barely beat inflation.";
+    }
+    SS.bindRange($("#al-age"), alloc); document.querySelectorAll("#al-h input, #al-r input").forEach(x => x.onchange = alloc);
+
+    // ---- rebalancing
+    const rbC = new SS.LineChart("#rb-chart", { xLabel: "Year", yFmt: v => v.toFixed(0) + "%", yMin: 30 });
+    let rbSeed = 3;
+    function rb() {
+      const r = SS.rng(rbSeed * 97);
+      let sA = 6000, bA = 4000, sB = 6000, bB = 4000; const A = [[0, 60]], B = [[0, 60]]; let worstA = 0, worstB = 0;
+      for (let y = 1; y <= 20; y++) {
+        const rs = .08 + SS.gauss(r) * .18, rbnd = .04 + SS.gauss(r) * .06;
+        const pa = sA + bA, pb = sB + bB;
+        sA *= 1 + rs; bA *= 1 + rbnd; sB *= 1 + rs; bB *= 1 + rbnd;
+        worstA = Math.min(worstA, (sA + bA) / pa - 1); worstB = Math.min(worstB, (sB + bB) / pb - 1);
+        A.push([y, sA / (sA + bA) * 100]);
+        const t = sB + bB; sB = t * .6; bB = t * .4; B.push([y, 60]);
+      }
+      rbC.update({ series: [{ name: "Never rebalanced", pts: A, color: down }, { name: "Rebalanced yearly", pts: B, color: up, width: 3 }] });
+      $("#rb-a").textContent = A[20][1].toFixed(0) + "%"; $("#rb-b").textContent = "$" + num(sB + bB); $("#rb-c").textContent = "$" + num(sA + bA);
+      $("#rb-d").textContent = `${(worstA * 100).toFixed(0)}% / ${(worstB * 100).toFixed(0)}%`;
+    }
+    $("#rb-new").onclick = () => { rbSeed++; rb(); }; rb();
+
+    // ---- corporate actions
+    function ca() {
+      const sh = +$("#ca-sh").value, p = +$("#ca-p").value, a = $("#ca-a").value; let s2 = sh, p2 = p, note = "", extra = 0;
+      if (a === "split2") { s2 = sh * 2; p2 = p / 2; note = "A split just cuts each slice in half. You own the same share of the company, and value is unchanged. Splits make shares cheaper to buy, often as a sign of confidence."; }
+      if (a === "split5") { s2 = sh * 5; p2 = p / 5; note = "5-for-1: five times the shares at a fifth of the price. Same total value."; }
+      if (a === "rev") { s2 = Math.floor(sh / 10); p2 = p * 10; note = "Reverse splits combine shares, often done by struggling companies to keep the price above an exchange's minimum. Watch out: it can be a warning sign."; }
+      if (a === "bonus") { s2 = sh * 2; p2 = p / 2; note = "A 1:1 bonus gives one free share for each share held. Like a split, the price adjusts and your total value is unchanged."; }
+      if (a === "div") { p2 = p - 20; extra = sh * 20; note = `On the ex-dividend date the price typically drops by about the dividend. You receive $${(sh * 20).toLocaleString()} cash (before tax), so total wealth is about the same.`; }
+      if (a === "rights") { const ns = Math.floor(sh / 4); s2 = sh + ns; p2 = (sh * p + ns * 700) / s2; extra = -ns * 700; note = `You may buy ${ns} new shares at a discount ($700). The price adjusts to the blended level. If you don't take part (or sell your rights), your ownership gets diluted.`; }
+      $("#ca-s2").textContent = s2.toLocaleString(); $("#ca-p2").textContent = SS.money(p2);
+      $("#ca-v").innerHTML = SS.money(s2 * p2, 0) + (extra > 0 ? ` <span class="up-t" style="font-size:.9rem">+ ${SS.money(extra, 0)} cash</span>` : extra < 0 ? ` <span class="muted" style="font-size:.85rem">(paid ${SS.money(-extra, 0)})</span>` : "");
+      $("#ca-note").textContent = note;
+    }
+    ["#ca-sh", "#ca-p", "#ca-a"].forEach(s => $(s).addEventListener("input", ca)); ca();
+
+    // ---- risk metrics
+    const rmC = new SS.LineChart("#rm-chart", { xLabel: "Month", yFmt: v => "$" + num(v) });
+    let rmSeed = 11;
+    function stats(rets, mkt) {
+      const n = rets.length, mean = rets.reduce((a, b) => a + b) / n, sd = Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1));
+      let v = 1, pk = 1, dd = 0; rets.forEach(x => { v *= 1 + x; pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); });
+      const cagr = Math.pow(v, 12 / n) - 1, vol = sd * Math.sqrt(12), sharpe = (cagr - .03) / vol;
+      const mm = mkt.reduce((a, b) => a + b) / n; let cov = 0, vm = 0; rets.forEach((x, i) => { cov += (x - mean) * (mkt[i] - mm); vm += (mkt[i] - mm) ** 2; });
+      return { cagr, vol, dd, sharpe, beta: cov / vm, v };
+    }
+    function rm() {
+      const r = SS.rng(rmSeed * 31); const mkt = [], A = [], B = [];
+      for (let i = 0; i < 120; i++) { const m = .007 + SS.gauss(r) * .045; mkt.push(m); A.push(.001 + 1.5 * m + SS.gauss(r) * .03); B.push(.004 + .5 * m + SS.gauss(r) * .01); }
+      const curve = rs => { let v = 10000; return [[0, v]].concat(rs.map((x, i) => [i + 1, v *= 1 + x])); };
+      rmC.update({ series: [{ name: "Rocket Fund", pts: curve(A), color: down }, { name: "Steady Fund", pts: curve(B), color: up }, { name: "Market", pts: curve(mkt), color: SS.cssVar("--muted"), dash: [5, 4], width: 1.5 }] });
+      const a = stats(A, mkt), b = stats(B, mkt), m = stats(mkt, mkt);
+      const pc = x => (x * 100).toFixed(1) + "%";
+      const best = (x, y, hi) => (hi ? x > y : x < y) ? ' class="up-t"' : "";
+      $("#rm-tbl").innerHTML = `<thead><tr><th>Metric</th><th>🚀 Rocket Fund</th><th>🐢 Steady Fund</th><th>Market</th></tr></thead><tbody>
+        <tr><td>Yearly return (CAGR)</td><td${best(a.cagr, b.cagr, 1)}>${pc(a.cagr)}</td><td${best(b.cagr, a.cagr, 1)}>${pc(b.cagr)}</td><td>${pc(m.cagr)}</td></tr>
+        <tr><td>Volatility</td><td${best(a.vol, b.vol)}>${pc(a.vol)}</td><td${best(b.vol, a.vol)}>${pc(b.vol)}</td><td>${pc(m.vol)}</td></tr>
+        <tr><td>Max drawdown</td><td${best(a.dd, b.dd, 1)}>${pc(a.dd)}</td><td${best(b.dd, a.dd, 1)}>${pc(b.dd)}</td><td>${pc(m.dd)}</td></tr>
+        <tr><td>Sharpe ratio (rf 3%)</td><td${best(a.sharpe, b.sharpe, 1)}>${a.sharpe.toFixed(2)}</td><td${best(b.sharpe, a.sharpe, 1)}>${b.sharpe.toFixed(2)}</td><td>${m.sharpe.toFixed(2)}</td></tr>
+        <tr><td>Beta</td><td>${a.beta.toFixed(2)}</td><td>${b.beta.toFixed(2)}</td><td>1.00</td></tr></tbody>`;
+    }
+    $("#rm-new").onclick = () => { rmSeed++; rm(); }; rm();
+
+    // ---- inflation
+    const iIds = ["c", "r", "y"].map(k => $("#in-" + k));
+    function infl() { const [c, r, y] = iIds.map(x => +x.value); const f = c * Math.pow(1 + r / 100, y); $("#in-f").textContent = num(f); $("#in-m").textContent = (100 / Math.pow(1 + r / 100, y)).toFixed(0) + "% of today's stuff"; }
+    iIds.forEach(x => SS.bindRange(x, infl));
+
+    // ---- quiz
+    SS.mountQuiz($("#quiz-inv"), [
+      { q: "Which usually has the HIGHEST expected long-run return and risk?", opts: ["Cash", "Government bonds", "Stocks", "Savings account"], a: 2, why: "Stocks: higher expected return, bigger swings." },
+      { q: "An ETF differs from a traditional mutual fund mainly because it…", opts: ["Can't hold stocks", "Trades on an exchange throughout the day", "Is always actively managed", "Has no fees"], a: 1, why: "ETFs trade like stocks during market hours." },
+      { q: "Over 30 years, which fee hurts most?", opts: ["0.1%", "0.5%", "2%", "Fees don't compound"], a: 2, why: "Fees compound against you. 2% a year can consume a big share of your final wealth." },
+      { q: "When interest rates RISE, existing bond prices usually…", opts: ["Rise", "Fall", "Stay the same", "Double"], a: 1, why: "The seesaw: new bonds pay more, so old ones are worth less." },
+      { q: "Rebalancing a portfolio mainly helps…", opts: ["Guarantee higher returns", "Keep risk at your chosen level", "Avoid all taxes", "Pick hot stocks"], a: 1, why: "It brings your mix back to target, controlling risk." },
+      { q: "After a 2-for-1 stock split, the value of your holding…", opts: ["Doubles", "Halves", "Stays about the same", "Goes to zero"], a: 2, why: "Twice the shares at half the price." },
+      { q: "A Sharpe ratio measures…", opts: ["Dividend size", "Return per unit of risk", "Company debt", "Trading volume"], a: 1, why: "(Return − risk-free) ÷ volatility." },
+      { q: "A fund with beta 1.5 tends to move…", opts: ["Opposite to the market", "50% more than the market", "50% less than the market", "Not at all"], a: 1, why: "Beta measures sensitivity to market moves." },
+      { q: "What usually comes FIRST in a financial plan?", opts: ["Buying crypto", "An emergency fund", "Options trading", "IPO investing"], a: 1, why: "Safety first: a cash cushion means you're never forced to sell investments at a bad time." },
+      { q: "'Buy the haystack instead of looking for the needle' describes…", opts: ["Index investing", "Day trading", "Short selling", "Penny stocks"], a: 0, why: "John Bogle's case for owning the whole market." }
+    ], "investing", { title: "Level 6 Quiz" });
+  });
+  </script>
+</body>
+</html>

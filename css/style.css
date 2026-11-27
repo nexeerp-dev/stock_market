@@ -100,7 +100,7 @@ code, .mono { font-family: var(--font-mono); font-size: .9em; }
   display: grid; place-items: center; flex: none;
 }
 .menu-btn { display: none; }
-@media (max-width: 960px) {
+@media (max-width: 1240px) {
   .menu-btn { display: grid; margin-left: auto; }
   .nav-links {
     position: absolute; top: 64px; left: 0; right: 0; flex-direction: column;

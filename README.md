@@ -12,8 +12,10 @@ An interactive, kid-friendly website that teaches the stock market from the basi
 | `technical.html` · Level 3 | Click-to-draw trendlines, support/resistance finder, MA lab with golden/death crosses, RSI, MACD, Bollinger Bands, 7 chart patterns, Fibonacci tool, divergence, confluence scorecard |
 | `fundamental.html` · Level 4 | Profit waterfall, balance-sheet builder, free-cash-flow calculator, ratio health check, valuation game, DCF calculator, moats, dividend-reinvestment (DRIP) chart, red-flag game |
 | `advanced.html` · Level 5 | 3D compounding machine, Rule of 72, risk–reward and expectancy, position sizing, 3D diversification "solar system", options payoff builder, leverage simulator, market cycles and DCA, behavioural biases, emotion cycle, printable investing plan |
-| `practice.html` | Paper-trading simulator (indicators, stop-loss, news events, buy-and-hold benchmark), name-that-pattern game, up-or-down prediction game, 20-question final exam with a certificate |
-| `glossary.html` | About 100 searchable terms plus flashcards; terms are also tooltips across the site |
+| `investing.html` · Level 6 | Risk–return map of asset classes, mutual funds vs index funds vs ETFs (fee-drag chart), SIP / step-up SIP calculator, bond price–yield seesaw, allocation builder, rebalancing simulator, investing styles (Graham, Buffett, Lynch, Bogle…), corporate actions (splits, bonus, dividends, rights) and IPOs, risk metrics (Sharpe, beta, drawdown), inflation, goals and tax basics |
+| `trading.html` · Level 7 | Trading styles and a style finder, sessions, gaps and circuit breakers, Stochastic, ATR, VWAP, OBV and Supertrend, pivot points, 5 strategy cards (breakout, pullback, mean reversion, ORB, gap-and-go), a **strategy backtester** with a 30-market robustness test, trailing and ATR stops, a multi-leg options builder priced with Black–Scholes (spreads, straddle, strangle, iron condor, butterfly), Monte Carlo risk simulation, algo trading, scam safety and a pre-trade checklist |
+| `practice.html` | Paper-trading simulator (indicators, stop-loss, news events, buy-and-hold benchmark), name-that-pattern game, up-or-down prediction game, 26-question final exam with a certificate |
+| `glossary.html` | About 130 searchable terms plus flashcards; terms are also tooltips across the site |
 
 Every lesson has an **"Explain it like I'm 10"** box and a **"Pro note"** box. Each level ends with a quiz. Progress, quiz scores and the theme are saved in the browser's `localStorage`.
 
