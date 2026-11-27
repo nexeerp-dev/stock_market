@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossary — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <style>
+    .letters { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0; }
+    .letters button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 800; cursor: pointer; }
+    .letters button.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .letters button:disabled { opacity: .3; cursor: default; }
+    .terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .term { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+    .term h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .term p { margin: 0; font-size: .95rem; }
+    mark { background: var(--gold-soft); color: inherit; border-radius: 4px; padding: 0 2px; }
+    .fc { max-width: 520px; margin: 0 auto; height: 260px; }
+  </style>
+</head>
+<body>
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">📖 Reference</span>
+      <h1>Stock Market Glossary</h1>
+      <p class="lead" style="max-width:720px">Every term from the course in plain English. Search it, browse it, or test yourself with flashcards. Tip: dotted-underlined words across the site show these definitions when you hover or tap them.</p>
+    </div>
+  </header>
+  <div class="container" style="padding:28px 0 60px">
+    <div class="tabs"><button class="tab active" data-m="list">📚 Browse</button><button class="tab" data-m="cards">🃏 Flashcards</button></div>
+    <div id="m-list">
+      <input type="search" id="q" placeholder="Search ~100 terms… e.g. 'dividend' or 'ratio'" aria-label="Search glossary">
+      <div class="letters" id="letters"></div>
+      <p class="muted" id="count"></p>
+      <div class="terms" id="terms"></div>
+    </div>
+    <div id="m-cards" style="display:none">
+      <p class="center muted">Read the term, guess its meaning, then tap the card to check.</p>
+      <div class="flip fc" id="fc"><div class="flip-inner"><div class="flip-face center"><div class="big">🤔</div><h2 id="fc-t"></h2><span class="flip-hint">Tap to reveal</span></div><div class="flip-face back"><h3 id="fc-t2"></h3><p id="fc-d"></p></div></div></div>
+      <div class="controls" style="justify-content:center;margin-top:18px">
+        <button class="btn btn-down" id="fc-no">😅 Didn't know</button>
+        <button class="btn btn-up" id="fc-yes">😎 Knew it</button>
+      </div>
+      <p class="center" id="fc-stat" style="font-weight:800"></p>
+    </div>
+  </div>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+    const G = SS.GLOSSARY, keys = Object.keys(G).sort((a, b) => a.localeCompare(b));
+    let letter = null;
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const L = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+    $("#letters").innerHTML = `<button class="active" data-l="">All</button>` + L.map(l => `<button data-l="${l}" ${keys.some(k => k[0].toUpperCase() === l) ? "" : "disabled"}>${l}</button>`).join("");
+    $("#letters").querySelector("button").style.width = "auto"; $("#letters").querySelector("button").style.padding = "0 10px";
+    $("#letters").querySelectorAll("button").forEach(b => b.onclick = () => { letter = b.dataset.l || null; $("#letters").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); render(); });
+    function render() {
+      const q = $("#q").value.trim().toLowerCase();
+      const list = keys.filter(k => (!letter || k[0].toUpperCase() === letter) && (!q || k.toLowerCase().includes(q) || G[k].toLowerCase().includes(q)));
+      const hl = t => q ? t.replace(new RegExp(esc(q), "ig"), m => `<mark>${m}</mark>`) : t;
+      $("#terms").innerHTML = list.map(k => `<div class="term"><h3>${hl(k)}</h3><p>${hl(G[k])}</p></div>`).join("") || '<p>No matches. Try another word!</p>';
+      $("#count").textContent = `${list.length} term${list.length === 1 ? "" : "s"}`;
+    }
+    $("#q").addEventListener("input", render); render();
+
+    // flashcards
+    let deck = SS.shuffle(keys.slice()), i = 0, yes = 0, no = 0;
+    function card() { const k = deck[i % deck.length]; $("#fc").classList.remove("flipped"); setTimeout(() => { $("#fc-t").textContent = k; $("#fc-t2").textContent = k; $("#fc-d").textContent = G[k]; }, 150); $("#fc-stat").textContent = `Knew ${yes} · Learning ${no} · Card ${i + 1} of ${deck.length}`; }
+    $("#fc-yes").onclick = () => { yes++; i++; card(); };
+    $("#fc-no").onclick = () => { no++; deck.push(deck[i % deck.length]); i++; card(); };
+    card();
+    document.querySelectorAll(".tabs .tab").forEach(t => t.onclick = () => { document.querySelectorAll(".tabs .tab").forEach(x => x.classList.toggle("active", x === t)); $("#m-list").style.display = t.dataset.m === "list" ? "" : "none"; $("#m-cards").style.display = t.dataset.m === "cards" ? "" : "none"; });
+  });
+  </script>
+</body>
+</html>

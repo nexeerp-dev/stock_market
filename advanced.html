@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level 5 · Advanced & Pro Skills — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .cycle text { font-family: var(--font-body); font-weight: 800; font-size: 12px; fill: var(--ink); }
+    .plan-card { background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 12%, var(--card)), var(--card)); border: 2px dashed var(--brand); border-radius: 18px; padding: 20px; }
+    .plan-card li { margin-bottom: 6px; color: var(--ink); }
+    .rec-row { display: grid; grid-template-columns: 110px 1fr 90px; gap: 10px; align-items: center; margin-bottom: 6px; font-weight: 700; font-size: .9rem; }
+    .rec-row .b { height: 16px; border-radius: 8px; background: var(--down); transition: width .4s; }
+    textarea { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); width: 100%; min-height: 70px; }
+  </style>
+</head>
+<body data-level="advanced">
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">Level 5 · 🚀 Advanced</span>
+      <h1>Advanced & Pro Skills</h1>
+      <p class="lead" style="max-width:720px">What separates people who last from people who blow up: compounding, risk–reward, position sizing, diversification, derivatives, market cycles, psychology and a written plan.</p>
+      <div class="pill-list"><span class="chip" data-level-progress>0% complete</span><span class="chip">⏱ ~50 min</span><span class="chip">9 lessons + quiz</span></div>
+    </div>
+  </header>
+
+  <div class="container lesson-layout" style="padding-top:28px">
+    <aside class="toc card" style="padding:12px"><ol></ol></aside>
+    <main>
+
+      <section class="lesson" id="compounding" data-title="Compounding">
+        <h2><span class="num">1</span> Compounding: the 8th wonder of the world ❄️</h2>
+        <p><span class="gloss" data-term="Compounding">Compounding</span> means earning returns on your returns. At first it feels slow, then it snowballs. The secret ingredient isn't a genius stock pick — it's <strong>time</strong>.</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Roll a small snowball down a long hill ⛄. It picks up snow, gets bigger, and the bigger it gets, the more snow it picks up each turn. Start at the top of the hill (start young!) and you end with a giant snowball.</p></div>
+        <div class="widget">
+          <div class="widget-title">🧊 3D compounding machine <span class="chip">Drag to rotate</span></div>
+          <div class="controls">
+            <div class="control"><label>Start amount <output></output></label><input type="range" id="c-p" min="0" max="20000" step="500" value="1000" data-fmt="${}"></div>
+            <div class="control"><label>Monthly addition <output></output></label><input type="range" id="c-m" min="0" max="1000" step="10" value="100" data-fmt="${}"></div>
+            <div class="control"><label>Yearly return <output></output></label><input type="range" id="c-r" min="0" max="15" step=".5" value="8" data-fmt="{}%"></div>
+            <div class="control"><label>Years <output></output></label><input type="range" id="c-y" min="5" max="50" value="30"></div>
+          </div>
+          <div class="three-box" id="c-3d"><div class="overlay"><span style="color:#5b5bf7">■</span> Money you put in &nbsp; <span style="color:#22c55e">■</span> Growth from compounding</div></div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">You put in</div><div class="v" id="c-in"></div></div>
+            <div class="stat"><div class="k">Growth earned</div><div class="v up-t" id="c-gr"></div></div>
+            <div class="stat"><div class="k">Final value</div><div class="v" id="c-fv"></div></div>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card"><h3>📏 Rule of 72</h3><p class="mb-0">Years to double ≈ 72 ÷ yearly return %. At 8%, money doubles about every 9 years. At 12%, every 6.</p><div class="controls"><div class="control"><label>Return <output></output></label><input type="range" id="r72" min="1" max="24" value="8" data-fmt="{}%"></div></div><p class="mb-0" id="r72o" style="font-weight:800"></p></div>
+          <div class="card"><h3>⏰ Start early: Ava vs Ben</h3><p class="mb-0">Ava invests $200/month from age 15 to 25, then stops. Ben invests $200/month from 25 to 65. Both earn 8%. At 65… <strong id="ab"></strong></p></div>
+        </div>
+        <div class="pro" style="margin-top:18px"><b class="label">Pro note — the hidden enemies</b><p>Fees and inflation compound too — against you. A 1% yearly fee over 40 years can eat roughly a third of your final wealth. Inflation of ~3% halves purchasing power in ~24 years. Always think in <em>real</em> (after-inflation), after-fee returns.</p></div>
+      </section>
+
+      <section class="lesson" id="risk-reward" data-title="Risk–reward & expectancy">
+        <h2><span class="num">2</span> Risk–reward and expectancy</h2>
+        <p>Before any trade, pros ask: "If I'm wrong, how much do I lose? If I'm right, how much do I gain?" The <span class="gloss" data-term="Risk-Reward Ratio">risk–reward ratio</span> compares the two.</p>
+        <div class="widget">
+          <div class="widget-title">🎯 Trade planner <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Entry price <output></output></label><input type="range" id="rr-e" min="90" max="110" step=".5" value="100" data-fmt="${}"></div>
+            <div class="control"><label>Stop-loss <output></output></label><input type="range" id="rr-s" min="80" max="99" step=".5" value="95" data-fmt="${}"></div>
+            <div class="control"><label>Target <output></output></label><input type="range" id="rr-t" min="101" max="140" step=".5" value="115" data-fmt="${}"></div>
+            <div class="control"><label>Your win rate <output></output></label><input type="range" id="rr-w" min="10" max="90" value="40" data-fmt="{}%"></div>
+          </div>
+          <div id="rr-chart" class="chart-box"></div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Risk : Reward</div><div class="v" id="rr-r"></div></div>
+            <div class="stat"><div class="k">Break-even win rate</div><div class="v" id="rr-be"></div></div>
+            <div class="stat"><div class="k">Expectancy per $1 risked</div><div class="v" id="rr-ex"></div></div>
+          </div>
+          <p id="rr-note" style="font-weight:700;margin:10px 0 0"></p>
+        </div>
+        <div class="formula">Expectancy = (Win% × Avg win) − (Loss% × Avg loss)<br>Break-even win rate = 1 ÷ (1 + Reward/Risk)</div>
+        <div class="tip"><b class="label">The magic insight</b><p>With a 1:3 risk–reward, you can be wrong 70% of the time and still roughly break even! You don't need to be right often — you need small losses and bigger wins.</p></div>
+      </section>
+
+      <section class="lesson" id="position-sizing" data-title="Position sizing">
+        <h2><span class="num">3</span> Position sizing: the 1% rule</h2>
+        <p>Many professional traders risk only <strong>1–2% of their account on any single trade</strong>. That way, even 10 losses in a row leave them in the game. <span class="gloss" data-term="Position Sizing">Position sizing</span> turns that rule into a share count.</p>
+        <div class="formula">Shares = (Account × Risk %) ÷ (Entry − Stop)</div>
+        <div class="widget">
+          <div class="widget-title">📐 Position size calculator</div>
+          <div class="grid grid-4" style="gap:12px">
+            <div class="control"><label>Account size ($)</label><input type="number" id="ps-a" value="10000"></div>
+            <div class="control"><label>Risk per trade (%)</label><input type="number" id="ps-r" value="1" step=".25"></div>
+            <div class="control"><label>Entry ($)</label><input type="number" id="ps-e" value="50" step=".1"></div>
+            <div class="control"><label>Stop-loss ($)</label><input type="number" id="ps-s" value="47" step=".1"></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Max $ at risk</div><div class="v" id="ps-risk"></div></div>
+            <div class="stat"><div class="k">Shares to buy</div><div class="v" id="ps-sh"></div></div>
+            <div class="stat"><div class="k">Position value</div><div class="v" id="ps-val"></div></div>
+          </div>
+          <p id="ps-note" class="muted" style="margin:10px 0 0"></p>
+        </div>
+        <h3>Why losses hurt more than gains help</h3>
+        <p>Drag the slider: losses need a much bigger gain to recover. That's why protecting capital comes first.</p>
+        <div class="widget">
+          <div class="control"><label>Loss <output></output></label><input type="range" id="rec" min="5" max="90" step="5" value="50" data-fmt="-{}%"></div>
+          <div style="margin-top:14px" id="rec-bars"></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="diversification" data-title="Diversification">
+        <h2><span class="num">4</span> Diversification: don't put all your eggs in one basket 🧺</h2>
+        <p><span class="gloss" data-term="Diversification">Diversification</span> spreads money across many investments so that one disaster can't sink you. It's often called "the only free lunch in investing" because it can cut risk without cutting expected return.</p>
+        <div class="widget">
+          <div class="widget-title">🪐 Portfolio solar system <span class="chip">3D</span></div>
+          <div class="controls">
+            <div class="control"><label>Number of different stocks <output></output></label><input type="range" id="dv-n" min="1" max="30" value="1"></div>
+            <div class="control"><label>How similar they are (correlation) <output></output></label><input type="range" id="dv-c" min="0" max="1" step=".05" value="0.3"></div>
+          </div>
+          <div class="grid grid-2" style="gap:14px">
+            <div class="three-box" id="dv-3d" style="height:320px"><div class="overlay">The core's wobble = your portfolio's risk</div></div>
+            <div id="dv-chart" class="chart-box" style="height:320px"></div>
+          </div>
+          <p id="dv-note" style="font-weight:700;margin:10px 0 0"></p>
+        </div>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>If you sell only ice cream 🍦, a rainy summer ruins you. Sell ice cream AND umbrellas ☂️ and you earn something whatever the weather. That's diversification: owning things that don't all go wrong at the same time.</p></div>
+        <div class="pro"><b class="label">Pro note — asset allocation</b><p>Owning 30 tech stocks isn't real diversification — they're highly correlated. Spread across sectors, countries, company sizes and asset classes (stocks, bonds, cash, real estate, sometimes gold). In a severe crash correlations tend to rise ("everything falls together"), so diversification reduces but never eliminates risk. Studies (Brinson et al.) suggest asset allocation explains most of the variation in a diversified portfolio's returns over time.</p></div>
+      </section>
+
+      <section class="lesson" id="options" data-title="Options">
+        <h2><span class="num">5</span> Options: calls, puts and payoff diagrams</h2>
+        <p>An <span class="gloss" data-term="Option">option</span> is a contract giving the <strong>right but not the obligation</strong> to buy or sell a stock at a set <span class="gloss" data-term="Strike Price">strike price</span> before a set expiry date. You pay a <span class="gloss" data-term="Premium">premium</span> for this right. (In most markets one contract covers 100 shares, though lot sizes vary — e.g. Indian index options use exchange-set lot sizes.)</p>
+        <div class="grid grid-2">
+          <div class="card"><h3 class="up-t">📞 Call = right to BUY</h3><p class="mb-0">Like a coupon: "Buy this bike for $100 any time this month." If the bike's price jumps to $150, your coupon is worth $50. If it drops, you just don't use it — you only lose what you paid for the coupon.</p></div>
+          <div class="card"><h3 class="down-t">🛡️ Put = right to SELL</h3><p class="mb-0">Like insurance: "I can sell my phone for $500 even if it breaks." If the price crashes, your put pays off. If not, you lose only the insurance premium.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">📉📈 Payoff diagram builder <span class="chip">At expiry, per share</span></div>
+          <div class="tabs" id="op-tabs">
+            <button class="tab active" data-s="lc">Long call</button><button class="tab" data-s="lp">Long put</button><button class="tab" data-s="sc">Short call</button><button class="tab" data-s="sp">Short put</button><button class="tab" data-s="cc">Covered call</button><button class="tab" data-s="pp">Protective put</button><button class="tab" data-s="st">Just the stock</button>
+          </div>
+          <div class="controls">
+            <div class="control"><label>Strike price <output></output></label><input type="range" id="op-k" min="80" max="120" value="100" data-fmt="${}"></div>
+            <div class="control"><label>Premium <output></output></label><input type="range" id="op-p" min="1" max="15" step=".5" value="5" data-fmt="${}"></div>
+            <div class="control"><label>Stock bought at (for stock strategies) <output></output></label><input type="range" id="op-s0" min="80" max="120" value="100" data-fmt="${}"></div>
+          </div>
+          <div id="op-chart" class="chart-box"></div>
+          <div class="stat-row"><div class="stat"><div class="k">Max profit</div><div class="v up-t" id="op-mp"></div></div><div class="stat"><div class="k">Max loss</div><div class="v down-t" id="op-ml"></div></div><div class="stat"><div class="k">Break-even</div><div class="v" id="op-be"></div></div></div>
+          <p id="op-note" style="margin:10px 0 0"></p>
+        </div>
+        <div class="pro"><b class="label">Pro note — the Greeks & time decay</b><p>Before expiry an option's price depends on the stock price, time left, volatility (<span class="gloss" data-term="Implied Volatility">implied volatility</span>) and interest rates (the Black–Scholes model, 1973). The "Greeks" measure sensitivity: <strong>Delta</strong> (to price), <strong>Theta</strong> (time decay — options lose value each day), <strong>Vega</strong> (to volatility), <strong>Gamma</strong> (how fast delta changes). Most options bought by beginners expire worthless — buying options is hard; selling them carries large or even unlimited risk.</p></div>
+        <div class="warn"><b class="label">Big risk</b><p>Selling naked calls has <strong>unlimited</strong> loss potential. Options and other derivatives are leveraged instruments; regulators in several countries (e.g. SEBI in India) have published studies showing the large majority of individual derivatives traders lose money.</p></div>
+      </section>
+
+      <section class="lesson" id="futures-short" data-title="Leverage, futures & shorting">
+        <h2><span class="num">6</span> Leverage, futures and short selling</h2>
+        <div class="grid grid-3">
+          <div class="card"><h3>📜 Futures</h3><p class="mb-0">A contract that <strong>obliges</strong> both sides to buy/sell at a set price on a future date. Used by farmers to lock prices, by funds to hedge, and by speculators. Only a margin deposit is needed — that's leverage.</p></div>
+          <div class="card"><h3>🔻 Short selling</h3><p class="mb-0">Borrow shares, sell them now, buy back later (hopefully cheaper) and return them. Profit if the price falls. But a price can rise without limit, so losses are <strong>unlimited</strong>.</p></div>
+          <div class="card"><h3>🔁 Margin</h3><p class="mb-0">Borrowing from your broker to buy more. If your account drops too far, you get a <strong>margin call</strong> — add money or be force-sold.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">🎢 Leverage simulator <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Your money <output></output></label><input type="range" id="lv-m" min="1000" max="10000" step="500" value="1000" data-fmt="${}"></div>
+            <div class="control"><label>Leverage <output></output></label><input type="range" id="lv-x" min="1" max="20" value="5" data-fmt="{}×"></div>
+            <div class="control"><label>Price move <output></output></label><input type="range" id="lv-p" min="-30" max="30" value="-10" data-fmt="{}%"></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Position size</div><div class="v" id="lv-pos"></div></div>
+            <div class="stat"><div class="k">Profit / loss</div><div class="v" id="lv-pl"></div></div>
+            <div class="stat"><div class="k">Return on your money</div><div class="v" id="lv-ret"></div></div>
+          </div>
+          <p id="lv-note" style="font-weight:800;margin:10px 0 0"></p>
+        </div>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Leverage is like a seesaw with a long arm 🎚️. A tiny push on your side makes the other end fly up… or slam down. It makes small wins big — and small losses HUGE.</p></div>
+      </section>
+
+      <section class="lesson" id="market-cycles" data-title="Cycles, rates & DCA">
+        <h2><span class="num">7</span> Market cycles, interest rates and DCA</h2>
+        <div class="split">
+          <div>
+            <p>Economies move in cycles: <strong>expansion → peak → contraction (recession) → trough → recovery</strong>. Different sectors tend to lead at different stages ("sector rotation"), though real life is messier than the textbook wheel.</p>
+            <p><strong>Interest rates</strong> are the market's gravity. When central banks (like the US Federal Reserve or the Reserve Bank of India) raise rates to fight <span class="gloss" data-term="Inflation">inflation</span>, borrowing gets expensive and future profits are discounted more heavily, so stock valuations — especially fast-growing companies — often fall. Rate cuts tend to do the opposite.</p>
+          </div>
+          <svg viewBox="0 0 320 320" class="illus cycle" role="img" aria-label="Economic cycle wheel">
+            <circle cx="160" cy="160" r="120" fill="none" stroke="var(--line)" stroke-width="26"/>
+            <circle cx="160" cy="160" r="120" fill="none" stroke="url(#cg)" stroke-width="26" stroke-dasharray="660 754" transform="rotate(-90 160 160)"><animateTransform attributeName="transform" type="rotate" from="-90 160 160" to="270 160 160" dur="18s" repeatCount="indefinite"/></circle>
+            <defs><linearGradient id="cg"><stop offset="0" stop-color="#22c55e"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>
+            <text x="160" y="26" text-anchor="middle">🌱 Early recovery</text><text x="160" y="40" text-anchor="middle" style="font-weight:600;font-size:10px;fill:var(--muted)">tech, consumer, financials</text>
+            <text x="300" y="150" text-anchor="end">📈 Expansion</text><text x="300" y="164" text-anchor="end" style="font-weight:600;font-size:10px;fill:var(--muted)">industrials, materials</text>
+            <text x="160" y="292" text-anchor="middle">⛰️ Late cycle / peak</text><text x="160" y="306" text-anchor="middle" style="font-weight:600;font-size:10px;fill:var(--muted)">energy, staples</text>
+            <text x="22" y="150">🌧️ Recession</text><text x="22" y="164" style="font-weight:600;font-size:10px;fill:var(--muted)">utilities, healthcare</text>
+            <text x="160" y="165" text-anchor="middle" style="font-size:30px">🔄</text>
+          </svg>
+        </div>
+        <div class="widget">
+          <div class="widget-title">💧 Dollar-cost averaging vs. trying to time it <span class="chip">Simulation</span></div>
+          <p class="mb-0">You invest $100 every month into a bumpy market. When prices are low, your $100 buys more shares automatically.</p>
+          <div class="controls"><button class="btn btn-primary btn-sm" id="dca-new">🎲 New random market</button></div>
+          <div id="dca-chart" class="chart-box"></div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Total invested</div><div class="v" id="dca-in"></div></div>
+            <div class="stat"><div class="k">Average price paid</div><div class="v" id="dca-avg"></div></div>
+            <div class="stat"><div class="k">Average market price</div><div class="v" id="dca-mkt"></div></div>
+            <div class="stat"><div class="k">Final value</div><div class="v" id="dca-fv"></div></div>
+          </div>
+        </div>
+        <div class="tip"><b class="label">Why DCA works for humans</b><p><span class="gloss" data-term="Dollar-Cost Averaging">DCA</span> removes the impossible job of timing the market and turns crashes into "sales". Research (e.g. Vanguard) finds lump-sum investing wins more often on average simply because markets usually rise — but DCA is a great habit for regular savers and for managing nerves.</p></div>
+      </section>
+
+      <section class="lesson" id="psychology" data-title="Trading psychology">
+        <h2><span class="num">8</span> Psychology: your brain is your biggest risk 🧠</h2>
+        <p>Markets are made of people, and people are emotional. Knowing your own biases is a genuine edge. Flip the cards:</p>
+        <div class="grid grid-4">
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🏃</div><h3>FOMO</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Fear of missing out makes you buy <em>after</em> a huge rise — usually near the top.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">😖</div><h3>Loss aversion</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Losses feel ~2× as painful as equal gains feel good (Kahneman & Tversky), so we hold losers too long and sell winners too early.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🔍</div><h3>Confirmation bias</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>We seek information that agrees with us and ignore warnings. Fix: actively look for the opposite case.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🦚</div><h3>Overconfidence</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>A few wins make us feel like geniuses, so we take bigger risks. Studies show the most active traders often earn the least.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">⚓</div><h3>Anchoring</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>"I'll sell when it gets back to what I paid." The market doesn't know or care what you paid.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🐑</div><h3>Herd mentality</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Doing what everyone else does feels safe — and creates bubbles and panics.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">📆</div><h3>Recency bias</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Assuming whatever just happened will keep happening forever.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🕳️</div><h3>Sunk cost</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>"I've lost so much, I can't sell now." Past losses shouldn't decide future choices.</p></div></div></div>
+        </div>
+        <div class="widget" style="margin-top:22px">
+          <div class="widget-title">🎢 The cycle of market emotions <span class="chip">Hover the line</span></div>
+          <svg viewBox="0 0 800 300" class="illus" id="emo" role="img" aria-label="Emotional cycle"></svg>
+          <p class="muted" style="margin:6px 0 0">Notice: maximum financial <strong>risk</strong> is at euphoria, and maximum <strong>opportunity</strong> is at despair — the exact opposite of how it feels.</p>
+        </div>
+        <div class="pro"><b class="label">"Be fearful when others are greedy…"</b><p>Warren Buffett's famous line ends "…and greedy when others are fearful." Easy to say, very hard to do. A written plan (next lesson) and automatic rules are how pros protect themselves from their own emotions.</p></div>
+      </section>
+
+      <section class="lesson" id="trading-plan" data-title="Your plan">
+        <h2><span class="num">9</span> Build your personal investing plan 📝</h2>
+        <p>Every professional has a written plan. It answers <em>before</em> the emotion hits: what you buy, why, how much, and when you get out.</p>
+        <div class="grid grid-2">
+          <div class="widget" style="margin:0">
+            <div class="control"><label>My main goal</label><select id="pl-goal"><option>Grow long-term wealth (10+ years)</option><option>Learn by paper trading first</option><option>Build passive dividend income</option><option>Swing trade a small part of my money</option></select></div>
+            <div class="control" style="margin-top:10px"><label>Main approach</label><select id="pl-app"><option>Index funds/ETFs + DCA monthly</option><option>Quality companies via fundamental analysis</option><option>Trend-following with technical analysis</option><option>A core index portfolio + small satellite of picks</option></select></div>
+            <div class="control" style="margin-top:10px"><label>Max risk per trade / per stock <output></output></label><input type="range" id="pl-risk" min=".5" max="5" step=".5" value="1" data-fmt="{}%"></div>
+            <div class="control" style="margin-top:10px"><label>I will never…</label><textarea id="pl-never">Use money I need for school, rent or food. Buy because of a social-media tip. Trade without a stop-loss.</textarea></div>
+            <div class="control" style="margin-top:10px"><label>I review my portfolio every</label><select id="pl-rev"><option>month</option><option>quarter</option><option>week</option></select></div>
+          </div>
+          <div class="plan-card" id="pl-card"></div>
+        </div>
+        <div class="controls"><button class="btn btn-primary" onclick="window.print()">🖨️ Print my plan</button></div>
+      </section>
+
+      <div id="quiz-adv"></div>
+      <div class="center" style="margin:30px 0"><a class="btn btn-primary" href="practice.html">Next: Practice Arena 🎮 →</a></div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/three-scenes.js"></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+    const up = SS.cssVar("--up"), down = SS.cssVar("--down"), brand = SS.cssVar("--brand"), gold = SS.cssVar("--gold");
+    const k$ = v => v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + (v / 1e3).toFixed(1) + "k" : "$" + v.toFixed(0);
+
+    // ---- compounding 3D
+    const bars3d = window.SS3D && window.THREE ? SS3D.barsScene($("#c-3d")) : null;
+    const cIds = ["p", "m", "r", "y"].map(k => $("#c-" + k));
+    function comp() {
+      const [P, Mo, R, Y] = cIds.map(x => +x.value);
+      let bal = P, inn = P; const pr = [], it = [];
+      for (let y = 1; y <= Y; y++) { for (let m = 0; m < 12; m++) { bal = bal * (1 + R / 100 / 12) + Mo; inn += Mo; } pr.push(inn); it.push(bal - inn); }
+      if (bars3d) bars3d.set(pr, it);
+      $("#c-in").textContent = k$(inn); $("#c-gr").textContent = k$(bal - inn); $("#c-fv").textContent = k$(bal);
+    }
+    cIds.forEach(x => SS.bindRange(x, comp));
+    SS.bindRange($("#r72"), r => { $("#r72o").textContent = `≈ ${(72 / r).toFixed(1)} years to double (exact: ${(Math.log(2) / Math.log(1 + r / 100)).toFixed(1)})`; });
+    (function () { const f = (start, stop, end) => { let b = 0; for (let a = start; a < end; a++) for (let m = 0; m < 12; m++) b = b * (1 + .08 / 12) + (a < stop ? 200 : 0); return b; };
+      const ava = f(15, 25, 65), ben = f(25, 65, 65);
+      $("#ab").textContent = `Ava (put in $24k) ≈ ${k$(ava)}; Ben (put in $96k) ≈ ${k$(ben)}. ${ava > ben ? "Ava wins with a quarter of the money!" : "Ben catches up only by investing 4× as much."}`; })();
+
+    // ---- risk reward
+    const rrc = new SS.Chart("#rr-chart", { data: SS.genCandles({ n: 40, seed: 12, path: SS.shapePath(40, [[0, 104], [20, 98], [39, 100]]), vol: .008 }), crosshair: false, rightPad: 12 });
+    const rIds = ["e", "s", "t", "w"].map(k => $("#rr-" + k));
+    function rr() {
+      const [e, s, t, w] = rIds.map(x => +x.value);
+      const risk = Math.max(.01, e - s), rew = Math.max(0, t - e), R = rew / risk, wr = w / 100;
+      const be = 1 / (1 + R), ex = wr * R - (1 - wr);
+      rrc.update({ zones: [{ y1: e, y2: t, color: SS.hexA(up, .15), label: "Reward zone", text: up }, { y1: s, y2: e, color: SS.hexA(down, .15), label: "Risk zone", text: down }], hlines: [{ y: t, color: up, label: "Target" }, { y: e, color: brand, label: "Entry" }, { y: s, color: down, label: "Stop" }] });
+      $("#rr-r").textContent = "1 : " + R.toFixed(2); $("#rr-be").textContent = (be * 100).toFixed(0) + "%";
+      $("#rr-ex").textContent = (ex >= 0 ? "+" : "") + ex.toFixed(2); $("#rr-ex").className = "v " + (ex >= 0 ? "up-t" : "down-t");
+      $("#rr-note").textContent = ex > 0 ? `✅ Positive expectancy: over 100 trades risking $100 each you'd expect about +$${(ex * 100 * 100).toFixed(0)}.` : `❌ Negative expectancy: you need a win rate above ${(be * 100).toFixed(0)}% or a better reward-to-risk.`;
+    }
+    rIds.forEach(x => SS.bindRange(x, rr));
+
+    // ---- position sizing
+    const pIds = ["a", "r", "e", "s"].map(k => $("#ps-" + k));
+    function ps() {
+      const [a, r, e, s] = pIds.map(x => +x.value); const risk = a * r / 100, per = e - s;
+      if (per <= 0) { $("#ps-note").textContent = "For a buy, the stop must be below the entry."; return; }
+      const sh = Math.floor(risk / per), val = sh * e;
+      $("#ps-risk").textContent = SS.money(risk); $("#ps-sh").textContent = sh.toLocaleString(); $("#ps-val").textContent = SS.money(val, 0);
+      $("#ps-note").textContent = `If the stop at $${s} is hit you lose about ${SS.money(sh * per)} — ${r}% of your account. ${val > a ? "⚠️ Position is larger than your account: you'd need leverage — widen the stop or lower risk." : `The position uses ${(val / a * 100).toFixed(0)}% of your account.`}`;
+    }
+    pIds.forEach(x => x.addEventListener("input", ps)); ps();
+    SS.bindRange($("#rec"), L => {
+      const rows = [10, 20, 30, 50, 75, 90].concat([L]).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
+      $("#rec-bars").innerHTML = rows.map(l => { const need = (1 / (1 - l / 100) - 1) * 100; return `<div class="rec-row" style="${l === L ? "color:var(--brand)" : ""}"><span>Lose ${l}%</span><div><div class="b" style="width:${Math.min(100, need / 10)}%;background:${l === L ? "var(--brand)" : "var(--down)"}"></div></div><span>need +${need.toFixed(0)}%</span></div>`; }).join("");
+    });
+
+    // ---- diversification
+    const orb = window.SS3D && window.THREE ? SS3D.orbitScene($("#dv-3d")) : null;
+    const dvc = new SS.LineChart("#dv-chart", { xLabel: "Stocks:", yFmt: v => v.toFixed(0) + "%", yMin: 0 });
+    const dn = $("#dv-n"), dc = $("#dv-c");
+    function dv() {
+      const n = +dn.value, rho = +dc.value, s = 35;
+      const sig = k => Math.sqrt(s * s / k + rho * s * s * (1 - 1 / k));
+      const pts = []; for (let k = 1; k <= 30; k++) pts.push([k, sig(k)]);
+      dvc.update({ series: [{ name: "Portfolio risk", pts, color: brand, fill: true }], vlines: [{ x: n, color: gold, label: n + (n === 1 ? " stock" : " stocks") }] });
+      if (orb) orb.set(n);
+      $("#dv-note").textContent = `With ${n} stock${n > 1 ? "s" : ""} and correlation ${rho.toFixed(2)}, yearly volatility ≈ ${sig(n).toFixed(1)}% (vs 35% for one stock). The floor of ${(Math.sqrt(rho) * s).toFixed(1)}% is "market risk" — diversification can't remove it.`;
+    }
+    SS.bindRange(dn, dv); SS.bindRange(dc, dv);
+
+    // ---- options payoff
+    let strat = "lc";
+    const opc = new SS.LineChart("#op-chart", { xLabel: "Stock at expiry $", yFmt: v => (v >= 0 ? "+$" : "-$") + Math.abs(v).toFixed(0), zeroLine: true });
+    const info = {
+      lc: "Long call: you pay the premium for the right to buy at the strike. Profit if the stock rises above strike + premium. Loss is limited to the premium.",
+      lp: "Long put: profit if the stock falls below strike − premium. Often used as portfolio insurance.",
+      sc: "Short (naked) call: you collect the premium but must sell at the strike if assigned. If the stock rockets, losses are unlimited.",
+      sp: "Short put: you collect the premium and may have to buy the stock at the strike. Some investors use it to get paid while waiting to buy a stock they like.",
+      cc: "Covered call: own the stock and sell a call against it. Earn extra income, but your upside is capped at the strike.",
+      pp: "Protective put: own the stock and buy a put. Your downside is floored at the strike — like car insurance for your shares.",
+      st: "Just owning the stock: straight-line payoff. Gains and losses move one-for-one with the price."
+    };
+    function payoff(S, K, p, S0) {
+      return { lc: Math.max(S - K, 0) - p, lp: Math.max(K - S, 0) - p, sc: p - Math.max(S - K, 0), sp: p - Math.max(K - S, 0), cc: S - S0 + p - Math.max(S - K, 0), pp: S - S0 + Math.max(K - S, 0) - p, st: S - S0 }[strat];
+    }
+    function op() {
+      const K = +$("#op-k").value, p = +$("#op-p").value, S0 = +$("#op-s0").value;
+      const pts = []; for (let S = 50; S <= 150; S += .5) pts.push([S, payoff(S, K, p, S0)]);
+      const ys = pts.map(x => x[1]); const mx = Math.max(...ys), mn = Math.min(...ys);
+      const growsUp = payoff(1e4, K, p, S0) > payoff(9e3, K, p, S0) + 1, growsDn = payoff(1e4, K, p, S0) < payoff(9e3, K, p, S0) - 1;
+      const bes = []; for (let i = 1; i < pts.length; i++) if ((pts[i - 1][1] < 0) !== (pts[i][1] < 0)) bes.push(pts[i][0]);
+      opc.update({ series: [{ name: "Profit/loss", pts, color: brand, fill: true, fillTo: 0 }], vlines: [{ x: K, color: gold, label: "Strike" }] });
+      $("#op-mp").textContent = growsUp ? "Unlimited" : "$" + mx.toFixed(2);
+      const worst = Math.min(payoff(0, K, p, S0), payoff(K, K, p, S0), mn);
+      $("#op-ml").textContent = growsDn ? "Unlimited" : worst >= 0 ? "$0" : "-$" + Math.abs(worst).toFixed(2) + (payoff(0, K, p, S0) === worst && strat !== "lc" && strat !== "sc" ? " (if stock → $0)" : "");
+      $("#op-be").textContent = bes.length ? bes.map(b => "$" + b.toFixed(1)).join(", ") : "—";
+      $("#op-note").textContent = info[strat];
+    }
+    document.querySelectorAll("#op-tabs .tab").forEach(t => t.onclick = () => { document.querySelectorAll("#op-tabs .tab").forEach(x => x.classList.remove("active")); t.classList.add("active"); strat = t.dataset.s; op(); });
+    ["#op-k", "#op-p", "#op-s0"].forEach(s => SS.bindRange($(s), op));
+
+    // ---- leverage
+    const lIds = ["m", "x", "p"].map(k => $("#lv-" + k));
+    function lev() {
+      const [m, x, p] = lIds.map(v => +v.value); const pos = m * x; const pl = pos * p / 100; const ret = pl / m;
+      $("#lv-pos").textContent = SS.money(pos, 0); $("#lv-pl").textContent = (pl >= 0 ? "+" : "") + SS.money(pl, 0); $("#lv-pl").className = "v " + (pl >= 0 ? "up-t" : "down-t");
+      $("#lv-ret").textContent = (ret >= 0 ? "+" : "") + (ret * 100).toFixed(0) + "%"; $("#lv-ret").className = "v " + (ret >= 0 ? "up-t" : "down-t");
+      $("#lv-note").textContent = ret <= -1 ? `💥 Wiped out! A ${Math.abs(p)}% move against you at ${x}× leverage erases more than 100% of your money — you could even owe the broker. Margin calls would force-sell you well before this.` : ret < -.5 ? "😱 Over half your money gone from a modest price move. This is how leverage destroys accounts." : x > 1 ? `A ${Math.abs(p)}% move becomes a ${Math.abs(ret * 100).toFixed(0)}% ${ret >= 0 ? "gain" : "loss"} for you. At ${x}× leverage, a ${(100 / x).toFixed(1)}% fall wipes you out.` : "No leverage: your result matches the price move.";
+    }
+    lIds.forEach(x => SS.bindRange(x, lev));
+
+    // ---- DCA
+    const dcaC = new SS.LineChart("#dca-chart", { xLabel: "Month", yFmt: v => "$" + v.toFixed(0) });
+    function dca(seed) {
+      const r = SS.rng(seed); let p = 50; const prices = [];
+      for (let m = 0; m < 60; m++) { p *= Math.exp(.006 + SS.gauss(r) * .08); prices.push(p); }
+      let sh = 0, inv = 0; const val = [], cost = [];
+      prices.forEach((pr, i) => { sh += 100 / pr; inv += 100; val.push([i + 1, sh * pr]); cost.push([i + 1, inv]); });
+      dcaC.update({ series: [{ name: "Your portfolio", pts: val, color: up, fill: true }, { name: "Money put in", pts: cost, color: brand, dash: [6, 4] }] });
+      $("#dca-in").textContent = SS.money(inv, 0); $("#dca-avg").textContent = SS.money(inv / sh); $("#dca-mkt").textContent = SS.money(prices.reduce((a, b) => a + b) / prices.length);
+      $("#dca-fv").textContent = SS.money(sh * prices[prices.length - 1], 0);
+    }
+    let ds = 5; dca(ds); $("#dca-new").onclick = () => dca(++ds * 7);
+
+    // ---- emotion cycle
+    const em = [["Optimism", 60, 210], ["Excitement", 140, 150], ["Thrill", 210, 95], ["Euphoria 🚨 max risk", 290, 50], ["Anxiety", 370, 85], ["Denial", 430, 120], ["Fear", 490, 170], ["Panic", 550, 220], ["Capitulation", 600, 250], ["Despair 💎 max opportunity", 650, 262], ["Hope", 710, 220], ["Relief", 770, 180]];
+    const path = "M20 240 " + em.map(e => `L${e[1]} ${e[2]}`).join(" ");
+    $("#emo").innerHTML = `<defs><linearGradient id="eg" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".38" stop-color="#f59e0b"/><stop offset=".75" stop-color="#ef4444"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
+      <path d="${path}" fill="none" stroke="url(#eg)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${em.map((e, i) => `<g class="emo-pt"><circle cx="${e[1]}" cy="${e[2]}" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="${e[1]}" y="${e[2] + (i < 4 || i > 9 ? -14 : 24)}" text-anchor="middle" style="font: 800 12px var(--font-body); fill: var(--ink)">${e[0]}</text></g>`).join("")}`;
+
+    // ---- plan
+    const plIds = ["goal", "app", "risk", "never", "rev"].map(k => $("#pl-" + k));
+    function plan() {
+      const [g, a, r, n, rv] = plIds.map(x => x.value);
+      $("#pl-card").innerHTML = `<h3>📜 My Investing Plan</h3><ul>
+        <li><strong>Goal:</strong> ${g}</li><li><strong>Approach:</strong> ${a}</li>
+        <li><strong>Risk limit:</strong> never more than ${r}% of my account on one trade or idea.</li>
+        <li><strong>Diversify:</strong> no single stock bigger than ~10% of my portfolio.</li>
+        <li><strong>Before every buy:</strong> write why I'm buying, my exit if wrong, and my target.</li>
+        <li><strong>I will never:</strong> ${n.replace(/</g, "&lt;")}</li>
+        <li><strong>Review:</strong> every ${rv}, and keep a trading journal.</li></ul>
+        <p class="muted mb-0">Signed: ____________ &nbsp; Date: ${new Date().toLocaleDateString()}</p>`;
+      SS.Progress.set("plan", plIds.map(x => x.value));
+    }
+    const savedPlan = SS.Progress.get("plan", null);
+    if (savedPlan) plIds.forEach((x, i) => { if (savedPlan[i] != null) x.value = savedPlan[i]; });
+    plIds.forEach(x => x.addEventListener("input", plan)); SS.bindRange($("#pl-risk"), plan);
+
+    // ---- quiz
+    SS.mountQuiz($("#quiz-adv"), [
+      { q: "Using the Rule of 72, money growing at 9% a year doubles in about…", opts: ["4 years", "8 years", "12 years", "72 years"], a: 1, why: "72 ÷ 9 = 8 years." },
+      { q: "A trade risks $2 to make $6. Its risk–reward ratio is…", opts: ["3:1", "1:3", "1:2", "6:2"], a: 1, why: "Risking 1 to make 3." },
+      { q: "$20,000 account, 1% risk, entry $40, stop $38. How many shares?", opts: ["50", "100", "200", "500"], a: 1, why: "Risk $200 ÷ $2 per share = 100 shares." },
+      { q: "After a 50% loss, what gain is needed to get back to even?", opts: ["50%", "75%", "100%", "150%"], a: 2, why: "$100 → $50 needs to double (+100%) to return to $100." },
+      { q: "Buying a call option gives you…", opts: ["The obligation to buy", "The right to buy at the strike price", "The right to sell", "A dividend"], a: 1, why: "Calls = right (not obligation) to buy." },
+      { q: "Which position has UNLIMITED potential loss?", opts: ["Long call", "Long put", "Short (naked) call", "Owning an index fund"], a: 2, why: "A stock can rise forever; a naked call writer must deliver at any price." },
+      { q: "With 10× leverage, a 10% price drop causes…", opts: ["A 1% loss", "A 10% loss", "About a 100% loss of your money", "A gain"], a: 2, why: "10 × 10% = 100% of your capital." },
+      { q: "Diversification can remove…", opts: ["All risk", "Company-specific risk, but not overall market risk", "Only market risk", "No risk at all"], a: 1, why: "Spreading across stocks cancels individual risk; market risk remains." },
+      { q: "Holding a losing stock 'until it gets back to what I paid' is an example of…", opts: ["Anchoring", "Diversification", "Compounding", "Hedging"], a: 0, why: "You're anchored to your purchase price — the market doesn't care." }
+    ], "advanced", { title: "Level 5 Quiz" });
+  });
+  </script>
+</body>
+</html>

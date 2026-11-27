@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockSprouts — Learn the Stock Market</title>
+  <meta name="description" content="Learn the stock market from absolute basics to advanced technical and fundamental analysis with interactive charts, 3D animations, games and a paper-trading simulator.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .ticker { overflow: hidden; border-block: 1px solid var(--line); background: var(--card); }
+    .ticker-track { display: flex; gap: 40px; padding: 12px 0; width: max-content; animation: scroll 40s linear infinite; font-family: var(--font-mono); font-size: .92rem; }
+    .ticker-track span b { color: var(--ink); margin-right: 6px; }
+    @keyframes scroll { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+    .feature .ico { font-size: 2rem; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; background: var(--bg-2); margin-bottom: 12px; }
+    .story-step { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; margin-bottom: 16px; }
+    .story-step .n { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; font-size: 1.6rem; background: var(--gold-soft); }
+    .overall { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .bar { flex: 1; min-width: 200px; height: 14px; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
+    .bar > div { height: 100%; background: linear-gradient(90deg, var(--brand), var(--up)); border-radius: 99px; transition: width 1s; }
+  </style>
+</head>
+<body data-page="home">
+
+  <section class="hero" style="padding:0">
+    <div id="hero3d" aria-hidden="true"></div>
+    <div class="hero-fade"></div>
+    <div class="container">
+      <div class="hero-content">
+        <span class="eyebrow">From lemonade stand to Wall Street</span>
+        <h1>Learn the <span>stock market</span> the fun way.</h1>
+        <p class="lead">Five levels, 46 bite-sized lessons, dozens of interactive charts, games, quizzes and a paper-trading simulator. Explained so simply a 10-year-old gets it — and deep enough that a pro learns something.</p>
+        <div class="hero-badges">
+          <span class="chip up">▲ Interactive charts</span>
+          <span class="chip gold">🧒 Kid-friendly</span>
+          <span class="chip sky">🎓 Pro depth</span>
+          <span class="chip">🎮 Practice simulator</span>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary" href="basics.html">Start learning →</a>
+          <a class="btn btn-ghost" href="practice.html">Jump to practice 🎮</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+  <section>
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Your learning path</span>
+        <h2>Climb the levels, one sprout at a time 🌱</h2>
+        <p>Every level builds on the last. Mark lessons complete as you go; your progress is saved in this browser.</p>
+        <div class="overall card" style="margin-top:16px;padding:16px 20px">
+          <strong>Overall progress</strong>
+          <div class="bar"><div id="overall-bar" style="width:0"></div></div>
+          <strong id="overall-pct">0%</strong>
+        </div>
+      </div>
+      <div class="path" id="path"></div>
+    </div>
+  </section>
+
+  <section style="background:var(--bg-2)">
+    <div class="container split">
+      <div class="reveal">
+        <span class="eyebrow">The 60-second version</span>
+        <h2>What is the stock market, really?</h2>
+        <div class="story-step"><div class="n">🍋</div><div><strong>Maya opens a lemonade stand.</strong><p>It's so popular she wants a second stand, but she needs $100 she doesn't have.</p></div></div>
+        <div class="story-step"><div class="n">✂️</div><div><strong>She cuts her business into 100 pieces.</strong><p>Each piece is a <span class="gloss" data-term="Share">share</span>. She sells 40 pieces to friends for $2.50 each. Now they're part-owners!</p></div></div>
+        <div class="story-step"><div class="n">📈</div><div><strong>The business grows — so do the pieces.</strong><p>When the stands earn more money, more people want a piece, and the price of each piece goes up. That's a stock rising.</p></div></div>
+        <div class="story-step"><div class="n">🏪</div><div><strong>A marketplace for pieces.</strong><p>The stock market is just a giant, organised place where millions of people buy and sell pieces of thousands of companies every day.</p></div></div>
+        <a class="btn btn-primary" href="basics.html">Learn the full story →</a>
+      </div>
+      <div class="reveal">
+        <svg class="illus float" viewBox="0 0 420 360" role="img" aria-label="Lemonade stand illustration">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient>
+          </defs>
+          <rect x="10" y="10" width="400" height="340" rx="28" fill="url(#sky)"/>
+          <circle cx="345" cy="70" r="32" fill="#fde047"/>
+          <rect x="10" y="270" width="400" height="80" rx="0" fill="#86efac"/>
+          <rect x="10" y="322" width="400" height="28" fill="#4ade80"/>
+          <!-- stand -->
+          <rect x="90" y="170" width="220" height="110" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>
+          <path d="M70 170 L330 170 L310 120 L90 120 Z" fill="#f43f5e"/>
+          <path d="M90 120 L120 170 M142 120 L162 170 M194 120 L204 170 M246 120 L246 170 M298 120 L288 170" stroke="#fff" stroke-width="12"/>
+          <rect x="110" y="200" width="180" height="34" rx="8" fill="#fff" stroke="#b45309" stroke-width="3"/>
+          <text x="200" y="224" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="20" fill="#b45309">LEMONADE 25¢</text>
+          <!-- jug & cups -->
+          <rect x="130" y="140" width="34" height="30" rx="6" fill="#fde047" stroke="#ca8a04" stroke-width="3" opacity=".95"/>
+          <rect x="230" y="150" width="18" height="20" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="256" y="150" width="18" height="20" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+          <!-- kid -->
+          <circle cx="200" cy="108" r="0" fill="none"/>
+          <!-- chart sign -->
+          <g transform="translate(300,200)">
+            <rect x="0" y="-80" width="90" height="70" rx="10" fill="#fff" stroke="#5b5bf7" stroke-width="3"/>
+            <rect x="14" y="-36" width="10" height="18" fill="#22c55e"/><rect x="32" y="-48" width="10" height="30" fill="#22c55e"/><rect x="50" y="-42" width="10" height="24" fill="#ef4444"/><rect x="68" y="-66" width="10" height="48" fill="#22c55e"/>
+            <rect x="42" y="-10" width="6" height="90" fill="#94a3b8"/>
+          </g>
+          <!-- coins -->
+          <g fill="#fbbf24" stroke="#b45309" stroke-width="2"><circle cx="60" cy="250" r="14"/><circle cx="76" cy="236" r="14"/><circle cx="52" cy="226" r="14"/></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head reveal center" style="margin-inline:auto">
+        <span class="eyebrow">How you'll learn</span>
+        <h2>Not a boring textbook. A playground.</h2>
+      </div>
+      <div class="grid grid-4">
+        <div class="card feature reveal"><div class="ico">🧒</div><h3>Kid boxes</h3><p>Every tough idea comes with a yellow "Explain it like I'm 10" box using toys, pizza and lemonade.</p></div>
+        <div class="card feature reveal"><div class="ico">🎓</div><h3>Pro boxes</h3><p>Blue boxes go deeper: formulas, real-world nuance and how professionals actually use each tool.</p></div>
+        <div class="card feature reveal"><div class="ico">🕹️</div><h3>Touch everything</h3><p>Drag sliders, build candles, move moving averages, price a company and watch charts react live.</p></div>
+        <div class="card feature reveal"><div class="ico">🏆</div><h3>Practice & prove it</h3><p>Quizzes after every level, candle games, and a paper-trading simulator with fake money.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--bg-2)">
+    <div class="container split">
+      <div class="reveal">
+        <span class="eyebrow">Try it now</span>
+        <h2>Hover the chart. Every candle tells a story.</h2>
+        <p>This is a candlestick chart of a pretend company. Each candle is one day. <strong style="color:var(--up)">Green</strong> means the price ended the day higher than it started. <strong style="color:var(--down)">Red</strong> means it ended lower. The gold line is a 20-day <span class="gloss" data-term="Moving Average">moving average</span> — the "average mood" of the price.</p>
+        <p>Move your mouse (or finger) over it to read the Open, High, Low and Close of each day.</p>
+        <a class="btn btn-ghost" href="charts.html">Learn to read charts →</a>
+      </div>
+      <div class="reveal"><div id="demo-chart" class="chart-box tall"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container center reveal">
+      <h2>Ready to plant your first sprout?</h2>
+      <p>Start with Level 1. It takes about 25 minutes and needs zero prior knowledge.</p>
+      <a class="btn btn-primary" href="basics.html">Begin Level 1 →</a>
+    </div>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/three-scenes.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      SS3D.heroScene(document.getElementById("hero3d"));
+
+      // ticker (made-up companies)
+      const names = ["LEMN Lemon Labs", "ROBO RoboToys", "PIZA PizzaPlanet", "SKTR SkateRocket", "GAME PixelPlay", "BIKE PedalPower", "SOLR SunnySolar", "BOOK PageTurners", "SNAK CrunchCo", "DINO DinoParks", "CLOD CloudKite", "TACO TacoTown"];
+      const r = SS.rng(42);
+      const items = names.map(n => { const [s] = n.split(" "); const p = 20 + r() * 300; const ch = (r() - .45) * 6; return `<span><b>${s}</b>${p.toFixed(2)} <span class="${ch >= 0 ? "up-t" : "down-t"}">${ch >= 0 ? "▲" : "▼"} ${Math.abs(ch).toFixed(2)}%</span></span>`; }).join("");
+      document.getElementById("ticker").innerHTML = items + items;
+
+      // path
+      const path = document.getElementById("path");
+      path.innerHTML = SS.LEVELS.map((L, i) => {
+        const pct = SS.Progress.levelPct(L.id), C = 2 * Math.PI * 26;
+        return `<a class="card level-card reveal" href="${L.href}">
+          <div class="level-icon" style="background:${L.color}">${L.icon}</div>
+          <div><h3 class="mb-0">${L.title}</h3><p class="mb-0">${L.blurb}</p>
+            <div class="level-meta"><span class="chip">${L.lessons.length} ${L.id === "practice" ? "activities" : "lessons"}</span>${pct === 100 ? '<span class="chip up">✓ Completed</span>' : pct > 0 ? '<span class="chip sky">In progress</span>' : ""}</div></div>
+          <svg class="progress-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--bg-2)" stroke-width="7"/>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="var(--up)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 32 32)"/>
+            <text x="32" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${pct}%</text></svg>
+        </a>`;
+      }).join("");
+      document.querySelectorAll("#path .reveal").forEach(el => requestAnimationFrame(() => el.classList.add("in")));
+      const tp = SS.Progress.totalPct();
+      document.getElementById("overall-pct").textContent = tp + "%";
+      setTimeout(() => document.getElementById("overall-bar").style.width = tp + "%", 300);
+
+      // demo chart
+      new SS.Chart("#demo-chart", { data: SS.genCandles({ n: 70, seed: 11, drift: .004, vol: .02 }), overlays: [{ kind: "sma", period: 20 }], volume: true });
+    });
+  </script>
+</body>
+</html>

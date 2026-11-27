@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level 4 · Fundamental Analysis — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .wf { display: flex; align-items: flex-end; gap: 8px; height: 280px; padding: 10px 4px 0; border-bottom: 2px solid var(--line); position: relative; }
+    .wf .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; min-width: 0; }
+    .wf .seg { border-radius: 8px 8px 4px 4px; transition: height .4s cubic-bezier(.2,.8,.2,1), margin-bottom .4s cubic-bezier(.2,.8,.2,1); position: relative; }
+    .wf .seg span { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-size: .75rem; font-weight: 800; font-family: var(--font-mono); color: var(--ink); white-space: nowrap; }
+    .wf-labels { display: flex; gap: 8px; margin-top: 6px; }
+    .wf-labels div { flex: 1; text-align: center; font-size: .75rem; font-weight: 800; color: var(--ink-2); line-height: 1.2; min-width: 0; }
+    .bs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .bs-col { display: flex; flex-direction: column-reverse; height: 300px; border-radius: 14px; overflow: hidden; background: var(--bg-2); }
+    .bs-col div { display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .85rem; transition: height .4s; overflow: hidden; text-align: center; padding: 0 4px; }
+    .gauge { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg-2); }
+    .gauge .name { font-weight: 800; min-width: 130px; }
+    .gauge .val { font-family: var(--font-mono); font-weight: 700; min-width: 80px; }
+    .gauge .tag { margin-left: auto; }
+    .dcf-bars { display: flex; align-items: flex-end; gap: 6px; height: 180px; border-bottom: 2px solid var(--line); }
+    .dcf-bars div { flex: 1; border-radius: 6px 6px 0 0; position: relative; transition: height .4s; }
+    .dcf-bars div.fut { background: color-mix(in srgb, var(--brand) 25%, transparent); }
+    .dcf-bars div.pv { background: var(--brand); position: absolute; bottom: 0; left: 0; right: 0; }
+    .tf-row { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--bg-2); margin-bottom: 8px; flex-wrap: wrap; }
+    .tf-row span { flex: 1; min-width: 200px; font-weight: 700; }
+  </style>
+</head>
+<body data-level="fundamental">
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">Level 4 · 🏦 Intermediate → Advanced</span>
+      <h1>Fundamental Analysis</h1>
+      <p class="lead" style="max-width:720px">Become a business detective 🕵️. Read the three financial statements, calculate the key ratios, value a company with a DCF and learn to spot moats — and red flags.</p>
+      <div class="pill-list"><span class="chip" data-level-progress>0% complete</span><span class="chip">⏱ ~50 min</span><span class="chip">10 lessons + quiz</span></div>
+    </div>
+  </header>
+
+  <div class="container lesson-layout" style="padding-top:28px">
+    <aside class="toc card" style="padding:12px"><ol></ol></aside>
+    <main>
+
+      <section class="lesson" id="fa-idea" data-title="The detective mindset">
+        <h2><span class="num">1</span> The detective mindset</h2>
+        <p><strong>Fundamental analysis</strong> asks: <em>What is this business really worth?</em> If the true value (the <span class="gloss" data-term="Intrinsic Value">intrinsic value</span>) is much higher than the price, it might be a bargain. If much lower, it might be overpriced.</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Someone sells a lemonade stand for $100. Should you buy it? A detective asks: How much lemonade does it sell? How much do lemons and cups cost? Does it owe anyone money? Is there a rival stand next door? If it makes $40 profit every year, $100 sounds like a great deal! If it loses money, it's a bad deal at any price.</p></div>
+        <div class="grid grid-3">
+          <div class="card"><h3>📄 Income statement</h3><p class="mb-0">Did it make a profit this year? (A movie of the year.)</p></div>
+          <div class="card"><h3>⚖️ Balance sheet</h3><p class="mb-0">What does it own and owe right now? (A photo of one day.)</p></div>
+          <div class="card"><h3>💧 Cash flow statement</h3><p class="mb-0">Where did real cash come from and go? (Following the money.)</p></div>
+        </div>
+        <div class="pro" style="margin-top:18px"><b class="label">Where to find them</b><p>Public companies publish quarterly and annual reports (in the US: 10-Q and 10-K filings on the SEC's EDGAR site; in India: on NSE/BSE and company websites; in the UK: annual reports via the company and Companies House). Investor-relations pages also post earnings call transcripts and presentations.</p></div>
+      </section>
+
+      <section class="lesson" id="income-statement" data-title="Income statement">
+        <h2><span class="num">2</span> The income statement: from sales to profit</h2>
+        <p>The <span class="gloss" data-term="Income Statement">income statement</span> starts with <span class="gloss" data-term="Revenue">revenue</span> (the "top line") and subtracts costs step by step until you reach <span class="gloss" data-term="Net Income">net income</span> (the "bottom line").</p>
+        <div class="widget">
+          <div class="widget-title">🌊 Profit waterfall <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Revenue <output></output></label><input type="range" id="is-rev" min="50" max="200" value="100" data-fmt="${}M"></div>
+            <div class="control"><label>Cost of goods sold <output></output></label><input type="range" id="is-cogs" min="10" max="150" value="55" data-fmt="${}M"></div>
+            <div class="control"><label>Operating expenses <output></output></label><input type="range" id="is-opex" min="0" max="80" value="25" data-fmt="${}M"></div>
+            <div class="control"><label>Interest <output></output></label><input type="range" id="is-int" min="0" max="20" value="3" data-fmt="${}M"></div>
+            <div class="control"><label>Tax rate <output></output></label><input type="range" id="is-tax" min="0" max="40" value="25" data-fmt="{}%"></div>
+            <div class="control"><label>Shares outstanding <output></output></label><input type="range" id="is-sh" min="1" max="50" value="10" data-fmt="{}M"></div>
+          </div>
+          <div class="wf" id="wf"></div>
+          <div class="wf-labels" id="wf-l"></div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Gross margin</div><div class="v" id="is-gm"></div></div>
+            <div class="stat"><div class="k">Operating margin</div><div class="v" id="is-om"></div></div>
+            <div class="stat"><div class="k">Net margin</div><div class="v" id="is-nm"></div></div>
+            <div class="stat"><div class="k">EPS</div><div class="v" id="is-eps"></div></div>
+          </div>
+        </div>
+        <div class="formula">Gross profit = Revenue − Cost of goods sold<br>Operating profit (EBIT) = Gross profit − Operating expenses<br>Net income = (EBIT − Interest) × (1 − tax rate)<br>EPS = Net income ÷ Shares outstanding</div>
+        <div class="kid"><b class="label">Lemonade version</b><p>You sell 100 cups at $1 = $100 revenue. Lemons, sugar and cups cost $40 (cost of goods). Your poster and table rental cost $20 (operating expenses). You owe your uncle $5 interest. That leaves $35 profit before tax — and after the taxman takes his share, the rest is your net income!</p></div>
+        <div class="pro"><b class="label">Pro note</b><p>Watch the <em>trend</em> over 5–10 years, not one year. Growing revenue <strong>and</strong> stable or rising margins is the dream. Also check "adjusted" vs official (GAAP/IFRS) figures — companies love to present flattering "adjusted" numbers.</p></div>
+      </section>
+
+      <section class="lesson" id="balance-sheet" data-title="Balance sheet">
+        <h2><span class="num">3</span> The balance sheet: owns vs owes</h2>
+        <div class="formula" style="font-size:1.2rem;text-align:center">Assets = Liabilities + Shareholders' Equity</div>
+        <p>The <span class="gloss" data-term="Balance Sheet">balance sheet</span> always balances. Everything the company owns (<strong>assets</strong>) was paid for either with borrowed money (<strong>liabilities</strong>) or owners' money (<strong>equity</strong>).</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>You own a bike worth $200 🚲. You paid $150 from your piggy bank and borrowed $50 from your sister. Assets ($200) = what you owe your sister ($50) + what's truly yours ($150). If the bike were stolen, you'd still owe your sister $50!</p></div>
+        <div class="widget">
+          <div class="widget-title">⚖️ Build a balance sheet <span class="chip">Interactive</span></div>
+          <div class="split" style="gap:24px;align-items:start">
+            <div>
+              <div class="control"><label>💵 Cash <output></output></label><input type="range" id="bs-cash" min="0" max="100" value="30" data-fmt="${}M"></div>
+              <div class="control"><label>📦 Inventory & receivables <output></output></label><input type="range" id="bs-inv" min="0" max="100" value="40" data-fmt="${}M"></div>
+              <div class="control"><label>🏭 Factories & equipment <output></output></label><input type="range" id="bs-ppe" min="0" max="150" value="80" data-fmt="${}M"></div>
+              <div class="control"><label>🧾 Short-term bills owed <output></output></label><input type="range" id="bs-cl" min="0" max="100" value="35" data-fmt="${}M"></div>
+              <div class="control"><label>🏦 Long-term debt <output></output></label><input type="range" id="bs-ltd" min="0" max="200" value="45" data-fmt="${}M"></div>
+            </div>
+            <div>
+              <div class="bs"><div><strong>Assets</strong><div class="bs-col" id="bs-a"></div></div><div><strong>Liabilities + Equity</strong><div class="bs-col" id="bs-le"></div></div></div>
+              <div class="stat-row">
+                <div class="stat"><div class="k">Equity (book value)</div><div class="v" id="bs-eq"></div></div>
+                <div class="stat"><div class="k">Debt / Equity</div><div class="v" id="bs-de"></div></div>
+                <div class="stat"><div class="k">Current ratio</div><div class="v" id="bs-cr"></div></div>
+              </div>
+              <p id="bs-note" style="font-weight:700;margin:10px 0 0"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson" id="cash-flow" data-title="Cash flow">
+        <h2><span class="num">4</span> Cash flow: follow the money 💧</h2>
+        <p>Profit is an accounting opinion; <strong>cash is a fact</strong>. A company can report a profit while running out of cash (e.g. customers haven't paid yet). The <span class="gloss" data-term="Cash Flow Statement">cash flow statement</span> shows three streams:</p>
+        <div class="grid grid-3">
+          <div class="card"><h3>🔧 Operating</h3><p class="mb-0">Cash from the actual business — selling stuff, paying staff and suppliers. Should be positive and growing.</p></div>
+          <div class="card"><h3>🏗️ Investing</h3><p class="mb-0">Buying or selling factories, equipment, other companies. Usually negative for growing firms (that's okay).</p></div>
+          <div class="card"><h3>🏦 Financing</h3><p class="mb-0">Borrowing, repaying debt, issuing shares, paying dividends, buybacks.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">🧮 Free cash flow calculator</div>
+          <div class="controls">
+            <div class="control"><label>Operating cash flow <output></output></label><input type="range" id="cf-ocf" min="-20" max="100" value="40" data-fmt="${}M"></div>
+            <div class="control"><label>Capital expenditure (capex) <output></output></label><input type="range" id="cf-cap" min="0" max="80" value="15" data-fmt="${}M"></div>
+            <div class="control"><label>Net income (reported) <output></output></label><input type="range" id="cf-ni" min="-20" max="100" value="30" data-fmt="${}M"></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Free cash flow</div><div class="v" id="cf-fcf"></div></div>
+            <div class="stat"><div class="k">Cash conversion (OCF ÷ NI)</div><div class="v" id="cf-conv"></div></div>
+          </div>
+          <p id="cf-note" style="font-weight:700;margin:10px 0 0"></p>
+        </div>
+        <div class="formula">Free Cash Flow = Operating Cash Flow − Capital Expenditure</div>
+        <div class="pro"><b class="label">Pro note</b><p><span class="gloss" data-term="Free Cash Flow">Free cash flow</span> is the cash a business could hand to owners without hurting itself. Warren Buffett calls a similar idea "owner earnings". If operating cash flow is consistently far below net income, investigate — profits may be low quality.</p></div>
+      </section>
+
+      <section class="lesson" id="ratios" data-title="Key ratios">
+        <h2><span class="num">5</span> Key ratios: the company's health check</h2>
+        <p>Ratios turn big numbers into comparable scores. Enter numbers for a pretend company and see its report card.</p>
+        <div class="widget">
+          <div class="widget-title">🩺 Ratio health check <span class="chip">Interactive</span></div>
+          <div class="grid grid-3" style="gap:12px">
+            <div class="control"><label>Share price ($)</label><input type="number" id="r-price" value="120"></div>
+            <div class="control"><label>Shares (millions)</label><input type="number" id="r-sh" value="50"></div>
+            <div class="control"><label>Net income ($M)</label><input type="number" id="r-ni" value="300"></div>
+            <div class="control"><label>Shareholders' equity ($M)</label><input type="number" id="r-eq" value="1500"></div>
+            <div class="control"><label>Total debt ($M)</label><input type="number" id="r-debt" value="600"></div>
+            <div class="control"><label>Revenue ($M)</label><input type="number" id="r-rev" value="2000"></div>
+            <div class="control"><label>Earnings growth (%/yr)</label><input type="number" id="r-g" value="15"></div>
+            <div class="control"><label>Annual dividend / share ($)</label><input type="number" id="r-div" value="1.8"></div>
+          </div>
+          <div class="grid" style="gap:8px;margin-top:16px" id="r-out"></div>
+          <p class="muted" style="margin:10px 0 0">Verdicts are rough rules of thumb. "Good" levels differ a lot by industry — always compare a company with its own history and its peers.</p>
+        </div>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Ratio</th><th>Formula</th><th>Tells you</th></tr></thead>
+          <tbody>
+            <tr><td><span class="gloss" data-term="P/E Ratio">P/E</span></td><td>Price ÷ EPS</td><td>$ paid per $1 of yearly profit. Lower = cheaper (if quality is equal).</td></tr>
+            <tr><td><span class="gloss" data-term="PEG Ratio">PEG</span></td><td>P/E ÷ growth %</td><td>Is the P/E justified by growth? ~1 is often called fair.</td></tr>
+            <tr><td><span class="gloss" data-term="P/B Ratio">P/B</span></td><td>Price ÷ book value per share</td><td>Price vs net assets. Useful for banks & asset-heavy firms.</td></tr>
+            <tr><td><span class="gloss" data-term="ROE">ROE</span></td><td>Net income ÷ equity</td><td>Profit generated from owners' money. 15%+ is often strong.</td></tr>
+            <tr><td><span class="gloss" data-term="Debt-to-Equity">D/E</span></td><td>Debt ÷ equity</td><td>Financial risk. High debt hurts in bad times.</td></tr>
+            <tr><td>Net margin</td><td>Net income ÷ revenue</td><td>Cents of profit kept per $1 of sales.</td></tr>
+            <tr><td><span class="gloss" data-term="Dividend Yield">Dividend yield</span></td><td>Dividend ÷ price</td><td>Cash return paid each year.</td></tr>
+          </tbody></table></div>
+      </section>
+
+      <section class="lesson" id="valuation" data-title="Cheap or expensive?">
+        <h2><span class="num">6</span> Cheap or expensive? Relative valuation</h2>
+        <p>A $500 stock isn't necessarily "expensive" and a $5 stock isn't "cheap". What matters is <strong>price relative to what you get</strong> — earnings, cash flow, assets, growth.</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Which is cheaper: a $10 box with 50 crayons 🖍️, or a $4 box with 10 crayons? The $10 box! You pay 20¢ per crayon instead of 40¢. P/E is "price per crayon of profit".</p></div>
+        <div class="widget">
+          <div class="widget-title">🤔 Which is the better deal? <span class="chip">Mini-game</span></div>
+          <div id="val-game"></div>
+        </div>
+        <div class="pro"><b class="label">Pro note — the inverse view</b><p>Flip P/E upside-down to get the <strong>earnings yield</strong> (E/P). A P/E of 20 = 5% earnings yield. Compare that with bond yields: if safe government bonds pay 5% too, stocks need growth to be worth the extra risk. That's why rising interest rates tend to pull P/E ratios down.</p></div>
+      </section>
+
+      <section class="lesson" id="dcf" data-title="DCF valuation">
+        <h2><span class="num">7</span> Discounted cash flow (DCF): what is it really worth?</h2>
+        <p>A business is worth all the cash it will ever produce, adjusted for the fact that <strong>money in the future is worth less than money today</strong> (you could invest today's money and earn interest; plus the future is uncertain).</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Would you rather have $100 today or $100 in 5 years? Today! You could put it in a savings jar and have more later. So $100 promised in 5 years is worth maybe only $70 today. A DCF adds up all future lemonade profits, shrinking each one depending on how far away it is.</p></div>
+        <div class="formula">Present value = Future cash ÷ (1 + r)<sup>years</sup><br>Intrinsic value = Σ PV(FCF each year) + PV(terminal value)<br>Terminal value = FCF<sub>final</sub> × (1 + g) ÷ (r − g)</div>
+        <div class="widget">
+          <div class="widget-title">🔮 DCF calculator <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Current free cash flow <output></output></label><input type="range" id="d-fcf" min="10" max="500" value="100" data-fmt="${}M"></div>
+            <div class="control"><label>Growth for next 10 yrs <output></output></label><input type="range" id="d-g" min="-5" max="30" value="10" data-fmt="{}%"></div>
+            <div class="control"><label>Discount rate (r) <output></output></label><input type="range" id="d-r" min="6" max="15" step=".5" value="9" data-fmt="{}%"></div>
+            <div class="control"><label>Terminal growth (g) <output></output></label><input type="range" id="d-tg" min="0" max="4" step=".5" value="2.5" data-fmt="{}%"></div>
+            <div class="control"><label>Shares outstanding <output></output></label><input type="range" id="d-sh" min="10" max="200" value="50" data-fmt="{}M"></div>
+            <div class="control"><label>Current share price <output></output></label><input type="range" id="d-p" min="5" max="200" value="60" data-fmt="${}"></div>
+          </div>
+          <div class="dcf-bars" id="d-bars"></div>
+          <div class="legend"><span><i style="background:color-mix(in srgb, var(--brand) 25%, transparent);height:10px"></i>Future cash flow</span><span><i style="background:var(--brand);height:10px"></i>Worth today (present value)</span></div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Intrinsic value / share</div><div class="v" id="d-iv"></div></div>
+            <div class="stat"><div class="k">Market price</div><div class="v" id="d-mp"></div></div>
+            <div class="stat"><div class="k">Margin of safety</div><div class="v" id="d-mos"></div></div>
+          </div>
+          <p id="d-note" style="font-weight:700;margin:10px 0 0"></p>
+        </div>
+        <div class="warn"><b class="label">Garbage in, garbage out</b><p>Small changes to growth or discount rate swing the answer hugely — try it! That's why value investors demand a <span class="gloss" data-term="Margin of Safety">margin of safety</span> (buying well below their estimate) and run several scenarios (bear / base / bull) rather than trusting one number.</p></div>
+      </section>
+
+      <section class="lesson" id="moat" data-title="Economic moats">
+        <h2><span class="num">8</span> Moats: what protects the castle? 🏰</h2>
+        <p>Warren Buffett popularised the idea of an economic <span class="gloss" data-term="Moat">moat</span>: a durable advantage that keeps competitors from stealing a company's profits. High profits attract rivals; a moat keeps them out.</p>
+        <div class="grid grid-3">
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🏷️</div><h3>Brand</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>People happily pay more for a name they trust or love — think famous soft drinks or luxury handbags.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🕸️</div><h3>Network effect</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Each new user makes the product more valuable for everyone — social networks, marketplaces, payment networks.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🔒</div><h3>Switching costs</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>It's painful to leave — moving all your company's data and training to new software, or changing banks.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">💲</div><h3>Cost advantage</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Producing cheaper than anyone else thanks to scale, location or process — giant retailers, low-cost miners.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">📜</div><h3>Intangibles</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Patents, licences and regulations that legally block competitors — drug patents, exchanges, utilities.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">👔</div><h3>Management</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Not a moat by itself, but honest, skilled leaders who allocate capital well widen the moat over time.</p></div></div></div>
+        </div>
+        <div class="tip" style="margin-top:18px"><b class="label">Moat clue in the numbers</b><p>Companies with strong moats often show consistently high ROE / return on invested capital (15–20%+) and stable or rising margins for a decade or more, even through recessions.</p></div>
+      </section>
+
+      <section class="lesson" id="dividends" data-title="Dividends & DRIP">
+        <h2><span class="num">9</span> Dividends: getting paid to own 💵</h2>
+        <p>Many mature companies pay part of their profit to shareholders as <span class="gloss" data-term="Dividend">dividends</span>. Key numbers: <strong>dividend yield</strong> (dividend ÷ price) and <strong>payout ratio</strong> (dividend ÷ EPS). A payout ratio over ~80–100% may be hard to sustain.</p>
+        <div class="widget">
+          <div class="widget-title">🌳 Dividend reinvestment (DRIP) power <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Starting amount <output></output></label><input type="range" id="dv-p" min="1000" max="50000" step="1000" value="10000" data-fmt="${}"></div>
+            <div class="control"><label>Dividend yield <output></output></label><input type="range" id="dv-y" min="0" max="8" step=".25" value="3" data-fmt="{}%"></div>
+            <div class="control"><label>Price growth / yr <output></output></label><input type="range" id="dv-g" min="0" max="10" step=".5" value="5" data-fmt="{}%"></div>
+            <div class="control"><label>Years <output></output></label><input type="range" id="dv-n" min="5" max="40" value="25"></div>
+          </div>
+          <div id="dv-chart" class="chart-box"></div>
+          <div class="stat-row"><div class="stat"><div class="k">Reinvested</div><div class="v up-t" id="dv-a"></div></div><div class="stat"><div class="k">Taken as cash (value + cash)</div><div class="v" id="dv-b"></div></div></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="red-flags" data-title="Red flags">
+        <h2><span class="num">10</span> Red flags 🚩 every detective should spot</h2>
+        <div class="widget">
+          <div class="widget-title">🚩 Red flag or green flag? <span class="chip">Mini-game</span></div>
+          <div id="rf"></div>
+          <div class="controls"><button class="btn btn-primary btn-sm" id="rf-check">Check</button><span id="rf-res" style="font-weight:800"></span></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card"><h3>🚩 Watch out for</h3><p class="mb-0">Falling revenue with rising debt · profits but negative cash flow year after year · constant new share issuance (dilution) · auditor changes or delayed reports · insiders selling heavily · one customer making up most sales · "adjusted" profits far above real ones · complex structures nobody can explain.</p></div>
+          <div class="card"><h3>✅ Green flags</h3><p class="mb-0">Steady revenue & earnings growth · high, stable margins · ROE above ~15% without heavy debt · free cash flow close to net income · management owns lots of shares · clear, honest annual letters · durable moat.</p></div>
+        </div>
+      </section>
+
+      <div id="quiz-fund"></div>
+      <div class="center" style="margin:30px 0"><a class="btn btn-primary" href="advanced.html">Next: Level 5 · Advanced & Pro Skills →</a></div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+    const M = v => (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(1) + "M";
+    const pct = v => (v * 100).toFixed(1) + "%";
+
+    // ---- income statement waterfall
+    const ids = ["rev", "cogs", "opex", "int", "tax", "sh"].map(k => $("#is-" + k));
+    function wf() {
+      const [rev, cogs, opex, int, tax, sh] = ids.map(x => +x.value);
+      const gp = rev - cogs, ebit = gp - opex, ebt = ebit - int, taxAmt = Math.max(0, ebt) * tax / 100, ni = ebt - taxAmt;
+      const steps = [
+        { l: "Revenue", v: rev, base: 0, c: "var(--brand)" },
+        { l: "Cost of goods", v: -cogs, base: rev, c: "var(--down)" },
+        { l: "Gross profit", v: gp, base: 0, c: "var(--sky)" },
+        { l: "Operating exp.", v: -opex, base: gp, c: "var(--down)" },
+        { l: "Operating profit", v: ebit, base: 0, c: "var(--sky)" },
+        { l: "Interest", v: -int, base: ebit, c: "var(--down)" },
+        { l: "Tax", v: -taxAmt, base: ebt, c: "var(--down)" },
+        { l: "Net income", v: ni, base: 0, c: ni >= 0 ? "var(--up)" : "var(--down)" }
+      ];
+      const max = Math.max(rev, 1), H = 250;
+      $("#wf").innerHTML = steps.map(s => {
+        const top = s.v >= 0 ? s.base + s.v : s.base, bot = s.v >= 0 ? s.base : s.base + s.v;
+        const b = Math.max(0, bot), t = Math.max(0, top);
+        return `<div class="col"><div class="seg" style="background:${s.c};height:${Math.max(2, (t - b) / max * H)}px;margin-bottom:${b / max * H}px"><span>${s.v < 0 ? "−" : ""}${Math.abs(s.v).toFixed(0)}</span></div></div>`;
+      }).join("");
+      $("#wf-l").innerHTML = steps.map(s => `<div>${s.l}</div>`).join("");
+      $("#is-gm").textContent = pct(gp / rev); $("#is-om").textContent = pct(ebit / rev);
+      $("#is-nm").textContent = pct(ni / rev); $("#is-nm").className = "v " + (ni >= 0 ? "up-t" : "down-t");
+      $("#is-eps").textContent = SS.money(ni / sh);
+    }
+    ids.forEach(x => SS.bindRange(x, wf));
+
+    // ---- balance sheet
+    const bsIds = ["cash", "inv", "ppe", "cl", "ltd"].map(k => $("#bs-" + k));
+    function bs() {
+      const [cash, inv, ppe, cl, ltd] = bsIds.map(x => +x.value);
+      const A = cash + inv + ppe, L = cl + ltd, E = A - L; const H = Math.max(A, L, 1);
+      const seg = (v, c, t) => `<div style="height:${Math.max(0, v) / H * 100}%;background:${c}">${v > H * .08 ? t + "<br>$" + v + "M" : ""}</div>`;
+      $("#bs-a").innerHTML = seg(ppe, "#6366f1", "Factories") + seg(inv, "#0ea5e9", "Inventory") + seg(cash, "#22c55e", "Cash");
+      $("#bs-le").innerHTML = seg(ltd, "#ef4444", "LT debt") + seg(cl, "#f97316", "Bills") + (E > 0 ? seg(E, "#a855f7", "Equity") : "");
+      $("#bs-eq").textContent = M(E); $("#bs-eq").className = "v " + (E >= 0 ? "" : "down-t");
+      $("#bs-de").textContent = E > 0 ? (ltd / E).toFixed(2) : "∞";
+      $("#bs-cr").textContent = cl ? ((cash + inv) / cl).toFixed(2) : "∞";
+      $("#bs-note").textContent = E <= 0 ? "😱 Negative equity: it owes more than it owns. Shareholders would get nothing if it closed today." : ltd / E > 2 ? "⚠️ Lots of debt compared with equity — risky if business slows." : (cash + inv) / Math.max(cl, 1) < 1 ? "⚠️ Current ratio below 1: short-term bills exceed short-term assets." : "✅ Looks healthy: reasonable debt and enough short-term assets to pay the bills.";
+    }
+    bsIds.forEach(x => SS.bindRange(x, bs));
+
+    // ---- cash flow
+    const cfIds = ["ocf", "cap", "ni"].map(k => $("#cf-" + k));
+    function cf() {
+      const [ocf, cap, ni] = cfIds.map(x => +x.value); const fcf = ocf - cap;
+      $("#cf-fcf").textContent = M(fcf); $("#cf-fcf").className = "v " + (fcf >= 0 ? "up-t" : "down-t");
+      $("#cf-conv").textContent = ni > 0 ? (ocf / ni).toFixed(2) + "×" : "n/a";
+      $("#cf-note").textContent = ni > 0 && ocf < ni * .6 ? "🚩 Reported profit is much higher than cash coming in. Are customers paying? Is inventory piling up?" : fcf < 0 ? "⚠️ Burning cash. Fine for a young company investing heavily — dangerous if it lasts and debt is rising." : "✅ Healthy: cash backs up the profits, with cash left over for owners.";
+    }
+    cfIds.forEach(x => SS.bindRange(x, cf));
+
+    // ---- ratios
+    const rIds = ["price", "sh", "ni", "eq", "debt", "rev", "g", "div"];
+    function ratios() {
+      const v = {}; rIds.forEach(k => v[k] = +$("#r-" + k).value);
+      const eps = v.ni / v.sh, pe = v.price / eps, bvps = v.eq / v.sh, pb = v.price / bvps, roe = v.ni / v.eq, de = v.debt / v.eq, nm = v.ni / v.rev, peg = pe / v.g, dy = v.div / v.price, payout = v.div / eps;
+      const row = (n, val, tag, cls) => `<div class="gauge"><span class="name">${n}</span><span class="val">${val}</span><span class="chip ${cls} tag">${tag}</span></div>`;
+      const grade = (x, good, ok, lowerBetter) => lowerBetter ? (x <= good ? ["Good", "up"] : x <= ok ? ["OK", "gold"] : ["High", "down"]) : (x >= good ? ["Strong", "up"] : x >= ok ? ["OK", "gold"] : ["Weak", "down"]);
+      const fin = x => isFinite(x) && !isNaN(x);
+      let h = "";
+      h += row("EPS", fin(eps) ? SS.money(eps) : "—", eps > 0 ? "Profitable" : "Loss", eps > 0 ? "up" : "down");
+      if (eps > 0) { const g = grade(pe, 15, 25, true); h += row("P/E", pe.toFixed(1), g[0] === "Good" ? "Cheap-ish" : g[0] === "OK" ? "Average" : "Pricey", g[1]); }
+      else h += row("P/E", "n/a", "No earnings", "down");
+      if (eps > 0 && v.g > 0) { const g = grade(peg, 1, 2, true); h += row("PEG", peg.toFixed(2), g[0] === "Good" ? "Growth at fair price" : g[0] === "OK" ? "Fair-ish" : "Pricey for growth", g[1]); }
+      { const g = grade(pb, 1.5, 4, true); h += row("P/B", fin(pb) ? pb.toFixed(2) : "—", g[0] === "Good" ? "Near assets" : g[0] === "OK" ? "Typical" : "Premium", g[1]); }
+      { const g = grade(roe, .15, .08); h += row("ROE", pct(roe), g[0], g[1]); }
+      { const g = grade(de, .5, 1.5, true); h += row("Debt / Equity", fin(de) ? de.toFixed(2) : "—", g[0] === "Good" ? "Low debt" : g[0] === "OK" ? "Moderate" : "Heavy debt", g[1]); }
+      { const g = grade(nm, .15, .05); h += row("Net margin", pct(nm), g[0], g[1]); }
+      h += row("Dividend yield", pct(dy), payout > 1 ? "Payout > 100%!" : `Payout ${pct(payout)}`, payout > 1 ? "down" : payout > .8 ? "gold" : "up");
+      $("#r-out").innerHTML = h;
+    }
+    rIds.forEach(k => $("#r-" + k).addEventListener("input", ratios)); ratios();
+
+    // ---- valuation game
+    const vq = [
+      { a: { n: "CrunchCo", p: 50, e: 5 }, b: { n: "SnackStar", p: 20, e: 1 }, ans: "a", why: "CrunchCo P/E = 10, SnackStar P/E = 20. The $50 stock is actually cheaper per $ of profit!" },
+      { a: { n: "PedalPower", p: 30, e: 1.5 }, b: { n: "BikeBarn", p: 90, e: 6 }, ans: "b", why: "PedalPower P/E = 20, BikeBarn P/E = 15. Same industry, so BikeBarn is cheaper on earnings." },
+      { a: { n: "RoboToys", p: 100, e: 2, g: 40 }, b: { n: "ToyTown", p: 40, e: 2, g: 5 }, ans: "a", why: "RoboToys P/E 50 ÷ 40% growth = PEG 1.25. ToyTown P/E 20 ÷ 5% = PEG 4. Adjusted for growth, RoboToys is the better deal (if the growth is real!)." }
+    ];
+    let vi = 0;
+    function vRender() {
+      const q = vq[vi % vq.length];
+      const card = (c, k) => `<button class="pat" data-k="${k}" style="padding:16px;text-align:left"><strong>${c.n}</strong><div class="big-num" style="font-size:1.8rem">$${c.p}</div><span class="muted">EPS $${c.e}${c.g ? ` · growth ${c.g}%/yr` : ""}</span></button>`;
+      $("#val-game").innerHTML = `<p style="margin-top:0">Two companies in the same industry. Which is the <strong>better value</strong>?</p><div class="grid grid-2" style="gap:12px">${card(q.a, "a")}${card(q.b, "b")}</div><div class="pat-detail" id="vg-res" style="display:none"></div>`;
+      $("#val-game").querySelectorAll(".pat").forEach(b => b.onclick = () => {
+        const ok = b.dataset.k === q.ans; b.style.borderColor = ok ? "var(--up)" : "var(--down)";
+        const r = $("#vg-res"); r.style.display = "block"; r.innerHTML = `<strong>${ok ? "✅ Yes!" : "❌ Not quite."}</strong> ${q.why} <button class="btn btn-ghost btn-sm" id="vg-next" style="margin-left:8px">Next pair →</button>`;
+        $("#vg-next").onclick = () => { vi++; vRender(); };
+      });
+    }
+    vRender();
+
+    // ---- DCF
+    const dIds = ["fcf", "g", "r", "tg", "sh", "p"].map(k => $("#d-" + k));
+    function dcf() {
+      const [fcf0, g, r, tg, sh, p] = dIds.map(x => +x.value);
+      let f = fcf0, pvSum = 0; const rows = [];
+      for (let y = 1; y <= 10; y++) { f *= 1 + g / 100; const pv = f / Math.pow(1 + r / 100, y); pvSum += pv; rows.push({ f, pv }); }
+      const tv = f * (1 + tg / 100) / ((r - tg) / 100), tvPv = tv / Math.pow(1 + r / 100, 10);
+      const iv = (pvSum + tvPv) / sh, mos = 1 - p / iv;
+      const mx = Math.max(...rows.map(x => x.f));
+      $("#d-bars").innerHTML = rows.map((x, i) => `<div class="fut" style="height:${x.f / mx * 100}%" title="Year ${i + 1}: $${x.f.toFixed(0)}M → PV $${x.pv.toFixed(0)}M"><div class="pv" style="height:${x.pv / x.f * 100}%"></div></div>`).join("");
+      $("#d-iv").textContent = SS.money(iv); $("#d-mp").textContent = SS.money(p);
+      $("#d-mos").textContent = (mos * 100).toFixed(0) + "%"; $("#d-mos").className = "v " + (mos > 0 ? "up-t" : "down-t");
+      $("#d-note").textContent = `Terminal value is ${(tvPv / (pvSum + tvPv) * 100).toFixed(0)}% of the total — most of a DCF's value often comes from the far future! ` + (mos > .3 ? "📗 Big margin of safety — potentially undervalued (if your assumptions hold)." : mos > 0 ? "📙 Slightly below estimated value — not much room for error." : "📕 Price is above estimated value — looks overvalued under these assumptions.");
+    }
+    dIds.forEach(x => SS.bindRange(x, dcf));
+
+    // ---- DRIP
+    const dvc = new SS.LineChart("#dv-chart", { xLabel: "Year", yFmt: v => "$" + (v >= 1000 ? (v / 1000).toFixed(0) + "k" : v.toFixed(0)) });
+    const dvIds = ["p", "y", "g", "n"].map(k => $("#dv-" + k));
+    function drip() {
+      const [P, y, g, n] = dvIds.map(x => +x.value);
+      let a = P, sharesB = 1, priceB = P, cash = 0; const A = [[0, P]], B = [[0, P]];
+      for (let t = 1; t <= n; t++) { a = a * (1 + g / 100) * (1 + y / 100); cash += priceB * y / 100; priceB *= 1 + g / 100; A.push([t, a]); B.push([t, priceB * sharesB + cash]); }
+      dvc.update({ series: [{ name: "Reinvest dividends", pts: A, color: SS.cssVar("--up"), fill: true }, { name: "Take cash", pts: B, color: SS.cssVar("--brand") }] });
+      $("#dv-a").textContent = SS.money(a, 0); $("#dv-b").textContent = SS.money(B[B.length - 1][1], 0);
+    }
+    dvIds.forEach(x => SS.bindRange(x, drip));
+
+    // ---- red flag game
+    const flags = [["Revenue grew 12% a year for 8 years, with stable margins", "g"], ["Net income is rising but operating cash flow has been negative for 4 years", "r"], ["The company issues 10% more shares every year", "r"], ["The CEO owns 15% of the company and rarely sells", "g"], ["The auditor resigned and the annual report is 3 months late", "r"], ["ROE of 22% with very little debt", "g"], ["80% of sales come from a single customer", "r"]];
+    $("#rf").innerHTML = flags.map(([t], i) => `<div class="tf-row"><span>${t}</span><button class="btn btn-ghost btn-sm" data-i="${i}" data-v="g">✅ Green</button><button class="btn btn-ghost btn-sm" data-i="${i}" data-v="r">🚩 Red</button></div>`).join("");
+    const pick = {};
+    $("#rf").querySelectorAll("button").forEach(b => b.onclick = () => { pick[b.dataset.i] = b.dataset.v; $("#rf").querySelectorAll(`button[data-i="${b.dataset.i}"]`).forEach(x => { x.style.background = x === b ? "var(--bg-2)" : ""; x.style.borderColor = x === b ? "var(--brand)" : ""; }); });
+    $("#rf-check").onclick = () => {
+      let ok = 0; flags.forEach(([, v], i) => { const row = $("#rf").children[i]; const good = pick[i] === v; row.style.outline = pick[i] ? `2px solid ${good ? "var(--up)" : "var(--down)"}` : ""; if (good) ok++; });
+      $("#rf-res").textContent = `${ok}/${flags.length} correct${ok === flags.length ? " — Sherlock would be proud! 🕵️" : ""}`; if (ok === flags.length) SS.confetti();
+    };
+
+    // ---- quiz
+    SS.mountQuiz($("#quiz-fund"), [
+      { q: "Which statement shows a company's profit over a period?", opts: ["Balance sheet", "Income statement", "Cash flow statement", "Order book"], a: 1, why: "The income statement (P&L) shows revenue, costs and profit over a period." },
+      { q: "Assets = ?", opts: ["Revenue − Costs", "Liabilities + Equity", "Price × Shares", "Cash − Debt"], a: 1, why: "The fundamental accounting equation." },
+      { q: "Stock price $60, EPS $3. What's the P/E?", opts: ["3", "20", "63", "180"], a: 1, why: "60 ÷ 3 = 20." },
+      { q: "Free cash flow equals…", opts: ["Revenue − Tax", "Operating cash flow − Capital expenditure", "Net income + Dividends", "Assets − Liabilities"], a: 1, why: "FCF = OCF − capex." },
+      { q: "A company earns $200M on $1,000M of equity. ROE is…", opts: ["2%", "5%", "20%", "200%"], a: 2, why: "200 ÷ 1000 = 20%." },
+      { q: "In a DCF, raising the discount rate makes the intrinsic value…", opts: ["Higher", "Lower", "Unchanged", "Infinite"], a: 1, why: "Future cash is discounted more heavily, so it's worth less today." },
+      { q: "A network effect is a type of…", opts: ["Red flag", "Moat", "Chart pattern", "Order type"], a: 1, why: "Products that get better with more users have a powerful moat." },
+      { q: "Profits keep rising but operating cash flow is negative for years. This is…", opts: ["A green flag", "A red flag worth investigating", "Normal for every company", "A dividend"], a: 1, why: "Profits not backed by cash can signal aggressive accounting or collection problems." },
+      { q: "P/E of 30 and earnings growth of 30% per year gives a PEG of…", opts: ["0.5", "1", "30", "900"], a: 1, why: "PEG = 30 ÷ 30 = 1." }
+    ], "fundamental", { title: "Level 4 Quiz" });
+  });
+  </script>
+</body>
+</html>

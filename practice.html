@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practice Arena — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .sim { display: grid; grid-template-columns: 1fr 320px; gap: 18px; }
+    @media (max-width: 980px) { .sim { grid-template-columns: 1fr; } }
+    .panel { background: var(--bg-2); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .panel h4 { font-family: var(--font-display); margin: 0 0 8px; font-weight: 600; }
+    .row { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; padding: 3px 0; }
+    .row b { font-family: var(--font-mono); }
+    .log { max-height: 180px; overflow: auto; font-family: var(--font-mono); font-size: .8rem; }
+    .log div { padding: 4px 0; border-bottom: 1px solid var(--line); }
+    .news { padding: 10px 14px; border-radius: 12px; font-weight: 800; margin-bottom: 10px; min-height: 44px; transition: background .3s; background: var(--bg-2); }
+    .news.good { background: var(--up-soft); color: var(--up); } .news.bad { background: var(--down-soft); color: var(--down); }
+    .toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+    .toggles label { display: flex; align-items: center; gap: 4px; font-size: .85rem; font-weight: 800; padding: 5px 10px; border-radius: 10px; background: var(--bg-2); cursor: pointer; }
+    .streak { font-family: var(--font-display); font-size: 1.1rem; }
+    .game-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+  </style>
+</head>
+<body data-level="practice">
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">🎮 Practice Arena</span>
+      <h1>Practice with pretend money</h1>
+      <p class="lead" style="max-width:720px">Make mistakes here, not with real money. Trade a simulated market, play pattern games, then prove what you know in the final exam.</p>
+      <div class="pill-list"><span class="chip" data-level-progress>0% complete</span><span class="chip">💵 $10,000 paper money</span><span class="chip">🏆 Best scores saved</span></div>
+    </div>
+  </header>
+
+  <div class="container" style="padding-top:28px">
+    <main>
+      <section class="lesson" id="sim" data-title="Paper-trading simulator">
+        <h2><span class="num">1</span> Paper-trading simulator</h2>
+        <p>A new candle appears every moment. Buy, sell, set a stop-loss and turn on indicators you learned. The market has hidden "moods" (trends, ranges, crashes) and surprise news. Can you beat simply buying and holding?</p>
+        <div class="sim">
+          <div>
+            <div class="news" id="news">📰 Market opens… press ▶ Start.</div>
+            <div id="sim-chart" class="chart-box tall" style="height:460px"></div>
+            <div class="controls" style="justify-content:space-between">
+              <div class="toggles">
+                <label><input type="checkbox" id="t-sma20" checked> SMA 20</label>
+                <label><input type="checkbox" id="t-sma50"> SMA 50</label>
+                <label><input type="checkbox" id="t-bb"> Bollinger</label>
+                <label><input type="checkbox" id="t-vol" checked> Volume</label>
+                <select id="t-pane" style="width:auto;padding:5px 8px"><option value="">No pane</option><option value="rsi">RSI</option><option value="macd">MACD</option></select>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="btn btn-primary btn-sm" id="sim-play">▶ Start</button>
+                <select id="sim-speed" style="width:auto;padding:6px 8px"><option value="900">Slow</option><option value="450" selected>Normal</option><option value="180">Fast</option></select>
+                <button class="btn btn-ghost btn-sm" id="sim-new">↻ New market</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <h4>📈 <span id="sym">LEMN</span> <span id="px" class="mono">$100.00</span></h4>
+              <div class="control"><label>Quantity <output></output></label><input type="range" id="qty" min="1" max="100" value="10"></div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn btn-up" style="flex:1" id="buy">Buy</button>
+                <button class="btn btn-down" style="flex:1" id="sell">Sell</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px" id="sell-all">Sell everything</button>
+              <div class="control" style="margin-top:10px"><label>Stop-loss (% below avg cost) <output></output></label><input type="range" id="stop" min="0" max="20" value="0" data-fmt="{}%"></div>
+              <p class="muted" style="font-size:.8rem;margin:4px 0 0">0% = no stop. Keyboard: <span class="kbd">B</span> buy, <span class="kbd">S</span> sell, <span class="kbd">Space</span> pause.</p>
+            </div>
+            <div class="panel">
+              <h4>💼 Account</h4>
+              <div class="row"><span>Cash</span><b id="cash">$10,000.00</b></div>
+              <div class="row"><span>Shares</span><b id="shares">0</b></div>
+              <div class="row"><span>Avg cost</span><b id="avg">—</b></div>
+              <div class="row"><span>Total value</span><b id="total">$10,000.00</b></div>
+              <div class="row"><span>Your return</span><b id="ret">0.00%</b></div>
+              <div class="row"><span>Buy & hold return</span><b id="bh">0.00%</b></div>
+              <div class="row"><span>Candles left</span><b id="left">200</b></div>
+              <div class="row"><span>🏆 Best score</span><b id="best">—</b></div>
+            </div>
+            <div class="panel"><h4>🧾 Trade log</h4><div class="log" id="log"><div class="muted">No trades yet.</div></div></div>
+          </div>
+        </div>
+        <div class="tip"><b class="label">Coach's tips</b><p>Trade with the trend (price above a rising SMA). Size small. Use the stop-loss. Don't chase news spikes. And notice how hard it is to beat buy-and-hold — that's an important lesson in itself!</p></div>
+      </section>
+
+      <section class="lesson" id="candle-game" data-title="Name that pattern">
+        <h2><span class="num">2</span> Name that pattern 🕯️</h2>
+        <p>The last (bright) candles form a pattern. The faded ones show the trend before it. What is it?</p>
+        <div class="widget">
+          <div class="widget-title">🎯 Pattern quiz <span class="chip streak" id="cg-score">Score 0 · Streak 0</span></div>
+          <div id="cg-svg" style="max-width:320px;margin:auto"></div>
+          <div class="game-choices" id="cg-ch"></div>
+          <div class="pat-detail" id="cg-msg" style="display:none"></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="trend-game" data-title="Up or down?">
+        <h2><span class="num">3</span> Up or down? The prediction game 🔮</h2>
+        <p>Study the chart, then predict whether the price will be <strong>higher or lower 15 candles from now</strong>. Use trends, moving averages and support/resistance. Keep score over many rounds — you'll learn how uncertain markets really are.</p>
+        <div class="widget">
+          <div class="widget-title">📊 Predict <span class="chip streak" id="tg-score">0 / 0 correct</span></div>
+          <div id="tg-chart" class="chart-box tall"></div>
+          <div class="controls">
+            <button class="btn btn-up" id="tg-up">⬆ Higher</button>
+            <button class="btn btn-down" id="tg-down">⬇ Lower</button>
+            <button class="btn btn-ghost" id="tg-next" style="display:none">Next chart →</button>
+            <span id="tg-msg" style="font-weight:800"></span>
+          </div>
+        </div>
+        <div class="pro"><b class="label">What to learn here</b><p>If you score around 50–60% even with your best analysis, that's normal! Prices are noisy. This is exactly why pros obsess over risk–reward and position sizing: an edge of a few percent, managed well over many trades, is what wins.</p></div>
+      </section>
+
+      <section class="lesson" id="final-exam" data-title="Final exam">
+        <h2><span class="num">4</span> The final exam 🎓</h2>
+        <p>20 questions drawn from every level, shuffled. Score 3 stars to earn your StockSprouts certificate!</p>
+        <div id="exam"></div>
+        <div id="cert" style="display:none" class="card center">
+          <div style="font-size:3rem">🏆</div>
+          <h2>Certificate of Completion</h2>
+          <p>This certifies that <strong contenteditable="true" style="border-bottom:2px dashed var(--brand);padding:0 8px">Your Name</strong> has completed the StockSprouts stock market course with top marks.</p>
+          <p class="muted" id="cert-date"></p>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Print certificate</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+    const up = SS.cssVar("--up"), down = SS.cssVar("--down"), brand = SS.cssVar("--brand");
+
+    // ================= SIMULATOR =================
+    const SYMS = ["LEMN", "ROBO", "PIZA", "SKTR", "DINO", "SOLR", "GAME", "TACO"];
+    const NEWS_GOOD = ["{s} smashes earnings expectations! 🚀", "{s} wins a giant new contract 📝", "Analysts upgrade {s} to 'Buy' 👍", "{s} launches a hit product 🎉"];
+    const NEWS_BAD = ["{s} misses earnings, cuts forecast 📉", "{s} CEO resigns unexpectedly 😬", "Regulators investigate {s} 🔍", "Factory fire halts {s} production 🔥"];
+    const START_CASH = 10000, TOTAL = 200, WARM = 60;
+    let S, timer = null, seed = Date.now() % 100000;
+    const chart = new SS.Chart("#sim-chart", { data: [], volume: true });
+
+    function newMarket() {
+      clearInterval(timer); timer = null; $("#sim-play").textContent = "▶ Start";
+      seed = (seed * 9301 + 49297) % 233280;
+      const r = SS.rng(seed);
+      const sym = SYMS[Math.floor(r() * SYMS.length)];
+      S = { r, sym, data: [], price: 50 + r() * 150, cash: START_CASH, shares: 0, cost: 0, t: 0, regime: null, regLeft: 0, trades: [], newsLeft: 0, done: false };
+      for (let i = 0; i < WARM; i++) step(true);
+      S.startPrice = S.price; S.t = 0;
+      $("#sym").textContent = sym; $("#news").className = "news"; $("#news").textContent = `📰 ${sym} — study the chart, then press ▶ Start.`;
+      $("#log").innerHTML = '<div class="muted">No trades yet.</div>';
+      draw();
+    }
+    function step(warm) {
+      const r = S.r;
+      if (S.regLeft-- <= 0) {
+        const x = r(); S.regime = x < .3 ? { d: .004, v: .015, n: "up" } : x < .55 ? { d: -.004, v: .017, n: "down" } : x < .9 ? { d: 0, v: .012, n: "range" } : { d: -.015, v: .03, n: "crash" };
+        S.regLeft = 15 + Math.floor(r() * 35);
+      }
+      let shock = 0;
+      if (!warm && r() < .025) { const good = r() < .52; shock = (good ? 1 : -1) * (.04 + r() * .06); const list = good ? NEWS_GOOD : NEWS_BAD; $("#news").className = "news " + (good ? "good" : "bad"); $("#news").textContent = "📰 " + list[Math.floor(r() * list.length)].replace("{s}", S.sym); S.newsLeft = 8; }
+      else if (!warm && S.newsLeft-- === 0) { $("#news").className = "news"; $("#news").textContent = "📰 Quiet trading…"; }
+      const o = S.price; const c = o * Math.exp(S.regime.d + shock + SS.gauss(r) * S.regime.v);
+      const span = Math.abs(c - o) + o * S.regime.v * (.3 + r() * .7);
+      const h = Math.max(o, c) + span * r() * .5, l = Math.min(o, c) - span * r() * .5;
+      S.data.push({ o, h, l, c, v: Math.round((1000 + r() * 1500) * (1 + Math.abs(shock) * 25 + Math.abs(c - o) / o / .015)) });
+      if (S.data.length > 140) S.data.shift();
+      S.price = c;
+      if (!warm) {
+        S.t++;
+        const stp = +$("#stop").value;
+        if (stp > 0 && S.shares > 0 && l <= S.cost * (1 - stp / 100)) { const px = Math.min(o, S.cost * (1 - stp / 100)); trade(-S.shares, px, "🛑 STOP"); }
+        if (S.t >= TOTAL) finish();
+      }
+    }
+    function trade(q, px, tag) {
+      px = px || S.price;
+      if (q > 0) { const max = Math.floor(S.cash / px); q = Math.min(q, max); if (q <= 0) return SS.toast("Not enough cash 💸"); S.cost = (S.cost * S.shares + px * q) / (S.shares + q); S.shares += q; S.cash -= px * q; }
+      else { q = Math.max(q, -S.shares); if (q === 0) return SS.toast("You don't own any shares"); S.cash += -q * px; S.shares += q; if (!S.shares) S.cost = 0; }
+      S.trades.push({ i: S.data.length - 1, q, px, tag });
+      if (S.trades.length === 1) $("#log").innerHTML = "";
+      $("#log").insertAdjacentHTML("afterbegin", `<div><span class="${q > 0 ? "up-t" : "down-t"}">${tag || (q > 0 ? "BUY " : "SELL")}</span> ${Math.abs(q)} @ ${px.toFixed(2)} <span class="muted">t${S.t}</span></div>`);
+      draw();
+    }
+    function draw() {
+      const ov = [];
+      if ($("#t-sma20").checked) ov.push({ kind: "sma", period: 20, color: SS.cssVar("--gold") });
+      if ($("#t-sma50").checked) ov.push({ kind: "sma", period: 50, color: "#8b5cf6" });
+      const hl = S.shares && +$("#stop").value ? [{ y: S.cost * (1 - $("#stop").value / 100), color: down, label: "stop" }, { y: S.cost, color: brand, label: "avg cost" }] : S.shares ? [{ y: S.cost, color: brand, label: "avg cost" }] : [];
+      chart.update({ data: S.data, overlays: ov, bb: $("#t-bb").checked ? { n: 20, k: 2 } : null, volume: $("#t-vol").checked, pane: $("#t-pane").value || null, hlines: hl.map(h => ({ ...h, fit: false })) });
+      const total = S.cash + S.shares * S.price, ret = total / START_CASH - 1, bh = S.price / S.startPrice - 1;
+      $("#px").textContent = SS.money(S.price);
+      $("#cash").textContent = SS.money(S.cash); $("#shares").textContent = S.shares; $("#avg").textContent = S.shares ? SS.money(S.cost) : "—";
+      $("#total").textContent = SS.money(total);
+      $("#ret").textContent = (ret * 100).toFixed(2) + "%"; $("#ret").className = ret >= 0 ? "up-t" : "down-t";
+      $("#bh").textContent = (bh * 100).toFixed(2) + "%"; $("#bh").className = bh >= 0 ? "up-t" : "down-t";
+      $("#left").textContent = Math.max(0, TOTAL - S.t);
+      const best = SS.Progress.get("simBest", null); $("#best").textContent = best == null ? "—" : best.toFixed(2) + "%";
+      $("#qty").max = Math.max(1, Math.floor((S.cash + S.shares * S.price) / S.price));
+    }
+    // marker index mapping: data is a sliding window; keep trades' absolute index
+    function absIndex() { return S.t + WARM - 1; }
+    const origTrade = trade;
+    trade = function (q, px, tag) { const before = S.trades.length; origTrade(q, px, tag); if (S.trades.length > before) S.trades[S.trades.length - 1].abs = absIndex(); draw2(); };
+    function draw2() {
+      const firstAbs = absIndex() - (S.data.length - 1);
+      chart.update({ markers: S.trades.filter(t => t.abs >= firstAbs).map(t => ({ i: t.abs - firstAbs, label: t.q > 0 ? "B" : "S", color: t.q > 0 ? up : down, above: t.q < 0 })) });
+    }
+    function tick() { step(false); draw(); draw2(); }
+    function finish() {
+      clearInterval(timer); timer = null; S.done = true; $("#sim-play").textContent = "▶ Start";
+      const total = S.cash + S.shares * S.price, ret = (total / START_CASH - 1) * 100, bh = (S.price / S.startPrice - 1) * 100;
+      const best = SS.Progress.get("simBest", null); if (best == null || ret > best) SS.Progress.set("simBest", ret);
+      $("#news").className = "news " + (ret >= bh ? "good" : "bad");
+      $("#news").textContent = `🏁 Session over! You: ${ret.toFixed(2)}% vs buy & hold: ${bh.toFixed(2)}%. ${ret >= bh ? "You beat the market! 🎉" : "The market won this time — that's very common, even for pros."} ${S.trades.length} trades.`;
+      if (ret >= bh && S.trades.length) SS.confetti();
+      draw();
+    }
+    $("#sim-play").onclick = () => {
+      if (S.done) newMarket();
+      if (timer) { clearInterval(timer); timer = null; $("#sim-play").textContent = "▶ Resume"; }
+      else { timer = setInterval(tick, +$("#sim-speed").value); $("#sim-play").textContent = "⏸ Pause"; }
+    };
+    $("#sim-speed").onchange = () => { if (timer) { clearInterval(timer); timer = setInterval(tick, +$("#sim-speed").value); } };
+    $("#sim-new").onclick = newMarket;
+    $("#buy").onclick = () => !S.done && trade(+$("#qty").value);
+    $("#sell").onclick = () => !S.done && trade(-+$("#qty").value);
+    $("#sell-all").onclick = () => !S.done && S.shares && trade(-S.shares);
+    ["#t-sma20", "#t-sma50", "#t-bb", "#t-vol", "#t-pane"].forEach(s => $(s).onchange = () => { draw(); draw2(); });
+    SS.bindRange($("#qty")); SS.bindRange($("#stop"), () => S && draw());
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName) && document.activeElement.type !== "range" && document.activeElement.type !== "checkbox") return;
+      const r = $("#sim").getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      if (e.key === "b" || e.key === "B") $("#buy").click();
+      if (e.key === "s" || e.key === "S") $("#sell").click();
+      if (e.code === "Space") { e.preventDefault(); $("#sim-play").click(); }
+    });
+    newMarket();
+
+    // ================= PATTERN GAME =================
+    const D = [{ o: 112, h: 113, l: 107, c: 108, dim: 1 }, { o: 108, h: 109, l: 103, c: 104, dim: 1 }, { o: 104, h: 105, l: 99, c: 100, dim: 1 }];
+    const U = [{ o: 88, h: 93, l: 87, c: 92, dim: 1 }, { o: 92, h: 97, l: 91, c: 96, dim: 1 }, { o: 96, h: 101, l: 95, c: 100, dim: 1 }];
+    const PATS = [
+      { n: "Hammer", c: D.concat([{ o: 97, h: 98.5, l: 88, c: 98.3 }]), w: "Long lower wick, small body at the top, after a fall." },
+      { n: "Shooting star", c: U.concat([{ o: 101, h: 110, l: 100.6, c: 100.8 }]), w: "Long upper wick after a rise — buyers rejected." },
+      { n: "Doji", c: U.concat([{ o: 100, h: 104, l: 96, c: 100.2 }]), w: "Open ≈ close: indecision." },
+      { n: "Bullish engulfing", c: D.slice(0, 2).concat([{ o: 101, h: 101.5, l: 98, c: 98.5 }, { o: 97.5, h: 104, l: 97, c: 103.5 }]), w: "Big green body swallows the small red one." },
+      { n: "Bearish engulfing", c: U.slice(0, 2).concat([{ o: 98, h: 101.5, l: 97.5, c: 101 }, { o: 102, h: 102.5, l: 95, c: 95.5 }]), w: "Big red body swallows the small green one." },
+      { n: "Morning star", c: D.slice(0, 1).concat([{ o: 106, h: 106.5, l: 98, c: 98.5 }, { o: 97, h: 98, l: 95, c: 96.5 }, { o: 98, h: 105, l: 97.5, c: 104.5 }]), w: "Big red, small star, big green." },
+      { n: "Evening star", c: U.slice(0, 1).concat([{ o: 94, h: 102, l: 93.5, c: 101.5 }, { o: 103, h: 105, l: 102, c: 103.5 }, { o: 102, h: 102.5, l: 95, c: 95.5 }]), w: "Big green, small star, big red." },
+      { n: "Three white soldiers", c: D.slice(1).concat([{ o: 99, h: 103.5, l: 98.5, c: 103 }, { o: 102.5, h: 107.5, l: 102, c: 107 }, { o: 106.5, h: 111.5, l: 106, c: 111 }]), w: "Three strong green candles climbing." },
+      { n: "Three black crows", c: U.slice(1).concat([{ o: 101, h: 101.5, l: 96.5, c: 97 }, { o: 97.5, h: 98, l: 92.5, c: 93 }, { o: 93.5, h: 94, l: 88.5, c: 89 }]), w: "Three strong red candles falling." },
+      { n: "Bullish marubozu", c: D.concat([{ o: 98, h: 108, l: 98, c: 108 }]), w: "Big green candle, no wicks." },
+      { n: "Gravestone doji", c: U.concat([{ o: 101, h: 110, l: 100.8, c: 101 }]), w: "Upside-down T at the top." },
+      { n: "Dragonfly doji", c: D.concat([{ o: 98, h: 98.2, l: 89, c: 98 }]), w: "A T-shape at the bottom." }
+    ];
+    let cgScore = 0, cgStreak = 0;
+    function cgRound() {
+      const p = PATS[Math.floor(Math.random() * PATS.length)];
+      const opts = SS.shuffle(PATS.filter(x => x !== p)).slice(0, 3).concat([p]); SS.shuffle(opts);
+      $("#cg-svg").innerHTML = SS.candleSVG(p.c, { w: 300, h: 180 });
+      $("#cg-msg").style.display = "none";
+      $("#cg-ch").innerHTML = opts.map(o => `<button class="quiz-opt" data-n="${o.n}">${o.n}</button>`).join("");
+      $("#cg-ch").querySelectorAll("button").forEach(b => b.onclick = () => {
+        const ok = b.dataset.n === p.n;
+        $("#cg-ch").querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.n === p.n) x.classList.add("correct"); });
+        if (!ok) b.classList.add("wrong");
+        if (ok) { cgScore++; cgStreak++; } else cgStreak = 0;
+        if (cgStreak === 5) { SS.confetti(); SS.toast("🔥 5 in a row!"); }
+        $("#cg-score").textContent = `Score ${cgScore} · Streak ${cgStreak}`;
+        $("#cg-msg").style.display = "block";
+        $("#cg-msg").innerHTML = `<strong>${ok ? "✅ Correct!" : "❌ It's a " + p.n + "."}</strong> ${p.w} <button class="btn btn-primary btn-sm" id="cg-next" style="margin-left:8px">Next →</button>`;
+        $("#cg-next").onclick = cgRound;
+      });
+    }
+    cgRound();
+
+    // ================= PREDICTION GAME =================
+    const tgc = new SS.Chart("#tg-chart", { data: [], overlays: [{ kind: "sma", period: 20 }], volume: true, minBars: 75 });
+    let tgFull, tgRight = 0, tgTotal = 0, tgSeed = 1000 + Math.floor(Math.random() * 1000);
+    function tgRound() {
+      tgSeed++;
+      const r = SS.rng(tgSeed); const drift = (r() - .5) * .012;
+      tgFull = SS.genCandles({ n: 75, seed: tgSeed, drift, vol: .015 + r() * .01, start: 50 + r() * 100 });
+      tgc.update({ data: tgFull.slice(0, 60), hlines: [], zones: [] });
+      $("#tg-msg").textContent = ""; $("#tg-next").style.display = "none"; $("#tg-up").disabled = $("#tg-down").disabled = false;
+    }
+    function tgGuess(g) {
+      $("#tg-up").disabled = $("#tg-down").disabled = true;
+      const now = tgFull[59].c, later = tgFull[74].c, actual = later > now ? "up" : "down", ok = g === actual;
+      tgTotal++; if (ok) tgRight++;
+      let k = 60; const iv = setInterval(() => { k++; tgc.update({ data: tgFull.slice(0, k), hlines: [{ y: now, color: brand, label: "your call", fit: true }] }); if (k >= 75) { clearInterval(iv);
+        $("#tg-msg").innerHTML = `${ok ? "✅ Right!" : "❌ Wrong."} Price went ${actual === "up" ? "up" : "down"} ${Math.abs((later / now - 1) * 100).toFixed(1)}%.`;
+        $("#tg-score").textContent = `${tgRight} / ${tgTotal} correct (${Math.round(tgRight / tgTotal * 100)}%)`;
+        $("#tg-next").style.display = ""; } }, 60);
+    }
+    $("#tg-up").onclick = () => tgGuess("up"); $("#tg-down").onclick = () => tgGuess("down"); $("#tg-next").onclick = tgRound;
+    tgRound();
+
+    // ================= FINAL EXAM =================
+    const exam = [
+      { q: "A share of stock represents…", opts: ["A loan to a company", "Partial ownership of a company", "A government bond", "A savings account"], a: 1, why: "Shares = ownership slices." },
+      { q: "Market cap is…", opts: ["Price × total shares", "Revenue × profit", "Price ÷ EPS", "Total debt"], a: 0, why: "Price times shares outstanding." },
+      { q: "Which order guarantees your price but not that it fills?", opts: ["Market", "Limit", "Stop", "None"], a: 1, why: "Limit orders control price, not execution." },
+      { q: "A bear market is roughly a decline of…", opts: ["5%", "10%", "20%+", "80%"], a: 2, why: "20% or more from a recent high." },
+      { q: "In a candlestick, the body shows…", opts: ["High to low", "Open to close", "Volume", "The moving average"], a: 1, why: "Body = open-to-close range." },
+      { q: "A long lower wick with a small body near the top, after a decline, is a…", opts: ["Shooting star", "Hammer", "Gravestone doji", "Three black crows"], a: 1, why: "Hammer: rejection of lower prices." },
+      { q: "Higher highs and higher lows define…", opts: ["A downtrend", "An uptrend", "A range", "A bear market"], a: 1, why: "The staircase up." },
+      { q: "Broken resistance often becomes…", opts: ["Support", "A dividend", "A gap", "Irrelevant"], a: 0, why: "Role reversal." },
+      { q: "RSI below 30 is commonly called…", opts: ["Overbought", "Oversold", "Neutral", "Divergent"], a: 1, why: "Below 30 = oversold zone." },
+      { q: "MACD is built from…", opts: ["Two EMAs of price", "Volume only", "P/E ratios", "Bollinger Bands"], a: 0, why: "EMA12 − EMA26." },
+      { q: "Price $80, EPS $4. P/E = ?", opts: ["4", "20", "84", "320"], a: 1, why: "80 ÷ 4." },
+      { q: "Assets − Liabilities = ?", opts: ["Revenue", "Shareholders' equity", "Free cash flow", "EPS"], a: 1, why: "What's left for owners." },
+      { q: "Free cash flow = ?", opts: ["Operating cash flow − capex", "Revenue − COGS", "Net income + debt", "Dividends × shares"], a: 0, why: "Cash left after maintaining/growing the business." },
+      { q: "A durable competitive advantage is called a…", opts: ["Moat", "Wick", "Spread", "Margin call"], a: 0, why: "Buffett's moat." },
+      { q: "Rule of 72 at 6% return: money doubles in ~", opts: ["6 years", "12 years", "18 years", "72 years"], a: 1, why: "72 ÷ 6 = 12." },
+      { q: "Risking $1 to make $3 means you break even with a win rate of about…", opts: ["25%", "50%", "75%", "90%"], a: 0, why: "1 ÷ (1 + 3) = 25%." },
+      { q: "$50,000 account, 2% risk, $5 between entry and stop: shares = ?", opts: ["100", "200", "500", "1,000"], a: 1, why: "$1,000 ÷ $5 = 200." },
+      { q: "A put option gives the right to…", opts: ["Buy", "Sell", "Vote", "Receive dividends"], a: 1, why: "Puts = right to sell." },
+      { q: "Buying after a huge rise because everyone is talking about it is driven by…", opts: ["FOMO", "Diversification", "Margin of safety", "DCA"], a: 0, why: "Fear of missing out." },
+      { q: "Investing a fixed amount every month regardless of price is called…", opts: ["Short selling", "Dollar-cost averaging", "Leverage", "Hedging"], a: 1, why: "DCA." }
+    ];
+    const examEl = $("#exam");
+    SS.mountQuiz(examEl, exam, "final", { title: "Final Exam", shuffle: true });
+    new MutationObserver(() => {
+      const q = SS.Progress.getQuiz("final");
+      if (q && q.s === q.t && examEl.querySelector(".retry")) { $("#cert").style.display = "block"; $("#cert-date").textContent = new Date().toLocaleDateString(undefined, { dateStyle: "long" }); }
+    }).observe(examEl, { childList: true });
+    const prev = SS.Progress.getQuiz("final");
+    if (prev && prev.s === prev.t) { $("#cert").style.display = "block"; $("#cert-date").textContent = new Date().toLocaleDateString(undefined, { dateStyle: "long" }); }
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level 3 · Technical Analysis — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .meter { height: 18px; border-radius: 99px; background: linear-gradient(90deg, var(--down), var(--gold), var(--up)); position: relative; margin: 18px 0 8px; }
+    .meter i { position: absolute; top: -6px; width: 6px; height: 30px; border-radius: 3px; background: var(--ink); transition: left .4s cubic-bezier(.2,.8,.2,1); }
+    .check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--bg-2); cursor: pointer; font-weight: 700; }
+    .check input { width: 20px; height: 20px; accent-color: var(--brand); margin-top: 3px; flex: none; }
+  </style>
+</head>
+<body data-level="technical">
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">Level 3 · 📈 Intermediate → Advanced</span>
+      <h1>Technical Analysis</h1>
+      <p class="lead" style="max-width:720px">Reading the footprints of buyers and sellers. Trends, support & resistance, moving averages, RSI, MACD, Bollinger Bands, chart patterns, Fibonacci and how pros combine them.</p>
+      <div class="pill-list"><span class="chip" data-level-progress>0% complete</span><span class="chip">⏱ ~50 min</span><span class="chip">11 lessons + quiz</span></div>
+    </div>
+  </header>
+
+  <div class="container lesson-layout" style="padding-top:28px">
+    <aside class="toc card" style="padding:12px"><ol></ol></aside>
+    <main>
+
+      <section class="lesson" id="ta-idea" data-title="What is TA?">
+        <h2><span class="num">1</span> What is technical analysis?</h2>
+        <p><strong>Technical analysis (TA)</strong> studies price and volume charts to estimate where the price might go next. It doesn't ask "Is this a good company?" (that's fundamental analysis, Level 4). It asks "What are buyers and sellers doing right now?"</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>A weather forecaster looks at clouds, wind and past patterns to guess if it will rain ☔. They can't be sure, but they can say "70% chance". Technical analysts look at chart patterns to make a similar <em>probability</em> guess about prices.</p></div>
+        <div class="grid grid-3">
+          <div class="card"><h3>1️⃣ Price shows everything</h3><p class="mb-0">News, earnings and emotions all end up reflected in the price.</p></div>
+          <div class="card"><h3>2️⃣ Prices move in trends</h3><p class="mb-0">A moving price tends to keep moving the same way until something stops it.</p></div>
+          <div class="card"><h3>3️⃣ History rhymes</h3><p class="mb-0">Human fear and greed repeat, so similar chart shapes show up again and again.</p></div>
+        </div>
+        <div class="pro" style="margin-top:18px"><b class="label">Pro note — honest limits</b><p>Academic research is mixed: some effects like <strong>momentum</strong> (recent winners keep winning for months) are well documented, while many popular patterns show little edge after costs. Pros use TA mainly for <em>timing, risk control and trade management</em> — where to enter, where to put the stop, where to take profit — not as a crystal ball.</p></div>
+      </section>
+
+      <section class="lesson" id="trends" data-title="Trends & trendlines">
+        <h2><span class="num">2</span> Trends: "The trend is your friend"</h2>
+        <div class="grid grid-3">
+          <div class="card"><h3 class="up-t">⬈ Uptrend</h3><p class="mb-0"><strong>Higher highs</strong> and <strong>higher lows</strong> — a staircase going up.</p></div>
+          <div class="card"><h3 class="down-t">⬊ Downtrend</h3><p class="mb-0"><strong>Lower highs</strong> and <strong>lower lows</strong> — a staircase going down.</p></div>
+          <div class="card"><h3>➡ Sideways</h3><p class="mb-0">Price bounces in a range between a floor and a ceiling.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">✏️ Draw a trendline <span class="chip">Click the chart</span></div>
+          <div class="tabs" id="tr-tabs"><button class="tab active" data-k="up">Uptrend</button><button class="tab" data-k="down">Downtrend</button><button class="tab" data-k="side">Sideways</button><button class="btn btn-ghost btn-sm" id="tr-clear" style="margin-left:auto">Clear line</button></div>
+          <div id="tr-chart" class="chart-box tall"></div>
+          <p id="tr-note" style="margin:10px 0 0;font-weight:700">Click two swing lows (in an uptrend) or two swing highs (in a downtrend) to draw a trendline.</p>
+        </div>
+        <div class="tip"><b class="label">How to draw a good trendline</b><p>Connect at least two (better three) swing lows in an uptrend, or swing highs in a downtrend. The more touches and the longer it lasts, the more important it is. A decisive break of the line warns the trend may be changing.</p></div>
+      </section>
+
+      <section class="lesson" id="support-resistance" data-title="Support & resistance">
+        <h2><span class="num">3</span> Support & resistance: floors and ceilings</h2>
+        <p><span class="gloss" data-term="Support">Support</span> is a price where falls keep stopping because buyers step in — a <strong>floor</strong>. <span class="gloss" data-term="Resistance">Resistance</span> is where rises keep stopping because sellers appear — a <strong>ceiling</strong>.</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Bounce a ball 🏀 in a room. The floor stops it falling; the ceiling stops it rising. If you smash the ball through the ceiling, it lands on the floor of the room above — and that old ceiling is now your new floor! Traders call that <strong>role reversal</strong>.</p></div>
+        <div class="widget">
+          <div class="widget-title">🔎 Find the floor and ceiling <span class="chip">Slide the lines</span></div>
+          <div class="controls">
+            <div class="control"><label>Support line <output></output></label><input type="range" id="sr-s" min="85" max="115" step=".25" value="88"></div>
+            <div class="control"><label>Resistance line <output></output></label><input type="range" id="sr-r" min="85" max="115" step=".25" value="112"></div>
+          </div>
+          <div id="sr-chart" class="chart-box tall"></div>
+          <div class="stat-row"><div class="stat"><div class="k">Support touches</div><div class="v" id="sr-st">0</div></div><div class="stat"><div class="k">Resistance touches</div><div class="v" id="sr-rt">0</div></div><div class="stat"><div class="k">Verdict</div><div class="v" id="sr-v" style="font-size:1rem">—</div></div></div>
+        </div>
+        <div class="pro"><b class="label">Pro note</b><p>Support and resistance are <em>zones</em>, not exact lines. Round numbers ($100, $50), previous highs/lows, gaps and high-volume price areas often act as S/R. A <span class="gloss" data-term="Breakout">breakout</span> is more trustworthy with high volume and a close beyond the level — not just a wick poking through ("false breakout" or "fakeout").</p></div>
+      </section>
+
+      <section class="lesson" id="moving-averages" data-title="Moving averages">
+        <h2><span class="num">4</span> Moving averages: smoothing the noise</h2>
+        <p>A <span class="gloss" data-term="Moving Average">moving average</span> (MA) is the average closing price over the last N days, recalculated each day. It turns a jumpy price into a smooth line that shows the trend's direction.</p>
+        <div class="formula">SMA(5) = (C₁ + C₂ + C₃ + C₄ + C₅) ÷ 5<br>EMA = Price × k + previous EMA × (1 − k),  where k = 2 ÷ (N + 1)</div>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>If your test scores are 6, 9, 5, 8, 7 your average is 7. One bad test doesn't change your average much. A moving average is the stock's "report card average" — it ignores the wild days and shows how it's doing overall.</p></div>
+        <div class="widget">
+          <div class="widget-title">🎚️ Moving-average lab <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Fast MA period <output></output></label><input type="range" id="ma-f" min="3" max="50" value="20"></div>
+            <div class="control"><label>Slow MA period <output></output></label><input type="range" id="ma-s" min="20" max="120" value="50"></div>
+            <div class="control" style="flex:0;min-width:auto"><label>Type</label><select id="ma-t"><option value="sma">SMA</option><option value="ema">EMA</option></select></div>
+          </div>
+          <div id="ma-chart" class="chart-box tall"></div>
+          <div class="legend"><span><i style="background:#f59e0b"></i>Fast MA</span><span><i style="background:#8b5cf6"></i>Slow MA</span><span>▲ <span class="gloss" data-term="Golden Cross">Golden cross</span> &nbsp; ▼ <span class="gloss" data-term="Death Cross">Death cross</span></span></div>
+          <p id="ma-note" class="muted" style="margin:8px 0 0"></p>
+        </div>
+        <div class="grid grid-2">
+          <div class="card"><h3>SMA vs EMA</h3><p class="mb-0">The <strong>EMA</strong> gives more weight to recent prices, so it reacts faster but gives more false signals. The <strong>SMA</strong> is slower but steadier.</p></div>
+          <div class="card"><h3>Popular settings</h3><p class="mb-0">20-day (short-term), 50-day (medium), 200-day (long-term trend). Many investors consider a stock above its 200-day MA to be in a long-term uptrend.</p></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="rsi" data-title="RSI">
+        <h2><span class="num">5</span> RSI: the speedometer of price</h2>
+        <p>The <span class="gloss" data-term="RSI">Relative Strength Index</span> (created by J. Welles Wilder in 1978) measures how strong recent gains are compared with recent losses, on a scale of 0–100.</p>
+        <div class="formula">RS = average gain ÷ average loss (over 14 periods)<br>RSI = 100 − 100 ÷ (1 + RS)</div>
+        <div class="grid grid-3">
+          <div class="card"><h3 class="down-t">Above 70</h3><p class="mb-0">"Overbought" — price ran up very fast. Could pause or pull back.</p></div>
+          <div class="card"><h3>Around 50</h3><p class="mb-0">Balanced. Above 50 leans bullish, below leans bearish.</p></div>
+          <div class="card"><h3 class="up-t">Below 30</h3><p class="mb-0">"Oversold" — price fell very fast. Could bounce.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">🏎️ RSI explorer <span class="chip">Interactive</span></div>
+          <div class="controls"><div class="control"><label>RSI period <output></output></label><input type="range" id="rsi-p" min="5" max="30" value="14"></div></div>
+          <div id="rsi-chart" class="chart-box tall"></div>
+          <p class="muted" style="margin:8px 0 0">Markers show where RSI crossed into overbought (OB) or oversold (OS). Notice how a shorter period makes RSI jumpier.</p>
+        </div>
+        <div class="warn"><b class="label">Common mistake</b><p>"Overbought" does NOT mean "sell now". In strong uptrends RSI can stay above 70 for weeks. Many pros use RSI <em>with</em> the trend: in an uptrend, buy dips when RSI falls toward 40–50; in a downtrend, sell rallies when RSI rises toward 50–60.</p></div>
+      </section>
+
+      <section class="lesson" id="macd" data-title="MACD">
+        <h2><span class="num">6</span> MACD: momentum's tug-of-war</h2>
+        <p><span class="gloss" data-term="MACD">MACD</span> (Gerald Appel, late 1970s) shows the relationship between two EMAs of price.</p>
+        <div class="formula">MACD line = EMA(12) − EMA(26)<br>Signal line = EMA(9) of the MACD line<br>Histogram = MACD line − Signal line</div>
+        <div class="widget">
+          <div class="widget-title">⚙️ MACD in action <span class="chip">Hover</span></div>
+          <div id="macd-chart" class="chart-box tall"></div>
+          <div class="legend"><span><i style="background:var(--brand)"></i>MACD line</span><span><i style="background:var(--gold)"></i>Signal line</span><span><i style="background:var(--up)"></i>Histogram</span></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card"><h3>📶 Crossovers</h3><p class="mb-0">MACD crossing <strong>above</strong> its signal = momentum turning up (bullish). Crossing <strong>below</strong> = turning down.</p></div>
+          <div class="card"><h3>0️⃣ Zero line</h3><p class="mb-0">MACD above zero means the 12-EMA is above the 26-EMA — the short-term trend is up.</p></div>
+        </div>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Two runners: a fast one (12) and a slow one (26). When the fast runner pulls ahead, the stock is speeding up. The histogram bars show how big the gap between them is getting.</p></div>
+      </section>
+
+      <section class="lesson" id="bollinger" data-title="Bollinger Bands">
+        <h2><span class="num">7</span> Bollinger Bands: the price's rubber band</h2>
+        <p><span class="gloss" data-term="Bollinger Bands">Bollinger Bands</span> (John Bollinger, 1980s) draw a 20-period moving average with an upper and lower band 2 standard deviations away. About 90% of closes tend to land inside the bands.</p>
+        <div class="widget">
+          <div class="widget-title">🪢 Band stretcher <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>Period <output></output></label><input type="range" id="bb-n" min="5" max="50" value="20"></div>
+            <div class="control"><label>Std deviations (k) <output></output></label><input type="range" id="bb-k" min="1" max="3" step=".1" value="2"></div>
+          </div>
+          <div id="bb-chart" class="chart-box tall"></div>
+          <p class="muted" style="margin:8px 0 0">Look for the <strong>squeeze</strong> (bands pinch tight, around the middle) — quiet periods are often followed by big moves.</p>
+        </div>
+        <div class="grid grid-2">
+          <div class="card"><h3>🤏 Squeeze</h3><p class="mb-0">Narrow bands = low volatility. Like a coiled spring, a breakout often follows.</p></div>
+          <div class="card"><h3>🚶 Walking the band</h3><p class="mb-0">In strong trends price can "walk" along the upper or lower band. Touching a band isn't automatically a reversal signal.</p></div>
+        </div>
+      </section>
+
+      <section class="lesson" id="chart-patterns" data-title="Chart patterns">
+        <h2><span class="num">8</span> Classic chart patterns</h2>
+        <p>Chart patterns are shapes the price draws over weeks or months. <strong>Reversal</strong> patterns warn a trend may flip; <strong>continuation</strong> patterns are pauses before the trend resumes.</p>
+        <div class="widget">
+          <div class="widget-title">🧭 Pattern gallery <span class="chip">Pick one</span></div>
+          <div class="tabs" id="cp-tabs"></div>
+          <div id="cp-chart" class="chart-box tall"></div>
+          <div class="pat-detail" id="cp-note" style="margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--bg-2)"></div>
+        </div>
+        <div class="pro"><b class="label">Pro note — measuring targets</b><p>Many patterns have a "measured move": take the pattern's height and project it from the breakout point. Example: a head & shoulders with the head $10 above the neckline suggests about a $10 drop after the neckline breaks. These are rough guides, not promises.</p></div>
+      </section>
+
+      <section class="lesson" id="fibonacci" data-title="Fibonacci retracement">
+        <h2><span class="num">9</span> Fibonacci retracements</h2>
+        <p>After a big move, prices often "pull back" part of the way before continuing. Traders watch <span class="gloss" data-term="Fibonacci Retracement">Fibonacci</span> levels — 23.6%, 38.2%, 50%, 61.8% and 78.6% of the move — as possible support. The ratios come from the Fibonacci sequence (1, 1, 2, 3, 5, 8, 13, 21…), where each number ÷ the next approaches 0.618, the "golden ratio".</p>
+        <div class="widget">
+          <div class="widget-title">🌀 Fibonacci tool <span class="chip">Interactive</span></div>
+          <div class="controls"><div class="control"><label>Pullback depth <output></output></label><input type="range" id="fib-d" min="20" max="80" value="62" data-fmt="{}%"></div></div>
+          <div id="fib-chart" class="chart-box tall"></div>
+          <p id="fib-note" style="margin:8px 0 0;font-weight:700"></p>
+        </div>
+        <div class="tip"><b class="label">Tip</b><p>Fibonacci works best when a level lines up with something else — an old support level, a moving average or a round number. That's called <strong>confluence</strong> (lesson 11). On its own, it's a rough guide; some of its popularity is self-fulfilling because so many traders watch the same levels.</p></div>
+      </section>
+
+      <section class="lesson" id="divergence" data-title="Divergence">
+        <h2><span class="num">10</span> Divergence: when price and momentum disagree</h2>
+        <p><span class="gloss" data-term="Divergence">Divergence</span> is a warning light. <strong>Bearish divergence</strong>: price makes a <em>higher high</em> but RSI/MACD makes a <em>lower high</em> — the rally is running out of fuel. <strong>Bullish divergence</strong>: price makes a lower low but the indicator makes a higher low — selling is losing power.</p>
+        <div class="widget">
+          <div class="widget-title">⚠️ Spot the bearish divergence</div>
+          <div id="div-chart" class="chart-box tall"></div>
+          <p class="muted" style="margin:8px 0 0">Price climbs to a higher peak (B) but RSI's second peak is lower than its first (A) — momentum is fading under the surface.</p>
+        </div>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>You kick a ball up a hill ⚽. It still rolls higher than before, but it's rolling slower and slower. Soon it will stop and roll back. Divergence is spotting the ball slowing down before it stops.</p></div>
+      </section>
+
+      <section class="lesson" id="confluence" data-title="Putting it together">
+        <h2><span class="num">11</span> Putting it together: confluence</h2>
+        <p>One indicator alone is like one witness in a courtroom. Professionals look for <strong>confluence</strong> — several independent clues pointing the same way — and then decide where they'd be wrong (the stop-loss) before they enter.</p>
+        <div class="widget">
+          <div class="widget-title">✅ Trade-idea scorecard <span class="chip">Interactive</span></div>
+          <p class="muted">Tick the clues present for a hypothetical <strong>buy</strong> idea:</p>
+          <div class="grid grid-2" id="conf" style="gap:10px">
+            <label class="check"><input type="checkbox" data-w="2">Price is in an uptrend (higher highs & lows)</label>
+            <label class="check"><input type="checkbox" data-w="2">Price is above the 200-day moving average</label>
+            <label class="check"><input type="checkbox" data-w="2">Price pulled back to a support level</label>
+            <label class="check"><input type="checkbox" data-w="1">A bullish candle (hammer/engulfing) formed at support</label>
+            <label class="check"><input type="checkbox" data-w="1">RSI bounced from ~40 (not overbought)</label>
+            <label class="check"><input type="checkbox" data-w="1">MACD crossed above its signal line</label>
+            <label class="check"><input type="checkbox" data-w="1">Volume rose on the bounce</label>
+            <label class="check"><input type="checkbox" data-w="2">Reward is at least 2× the risk to the stop-loss</label>
+          </div>
+          <div class="meter"><i id="conf-needle" style="left:0"></i></div>
+          <div style="display:flex;justify-content:space-between" class="muted"><span>Weak</span><span>Mixed</span><span>Strong</span></div>
+          <p id="conf-note" style="font-weight:800;margin:10px 0 0">Tick some boxes…</p>
+        </div>
+        <div class="warn"><b class="label">Even a perfect setup can lose</b><p>Technical analysis deals in probabilities. Pros expect many losing trades and survive by keeping each loss small (see Level 5: risk management and position sizing).</p></div>
+      </section>
+
+      <div id="quiz-tech"></div>
+      <div class="center" style="margin:30px 0"><a class="btn btn-primary" href="fundamental.html">Next: Level 4 · Fundamental Analysis →</a></div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+    const up = SS.cssVar("--up"), down = SS.cssVar("--down"), gold = SS.cssVar("--gold"), brand = SS.cssVar("--brand");
+
+    // ---- trends + click-to-draw trendline
+    const trendData = {
+      up: SS.genCandles({ n: 70, seed: 4, path: SS.shapePath(70, [[0, 80], [10, 90], [16, 86], [28, 98], [35, 93], [48, 106], [55, 101], [69, 116]]), vol: .012 }),
+      down: SS.genCandles({ n: 70, seed: 6, path: SS.shapePath(70, [[0, 116], [10, 106], [16, 110], [28, 98], [35, 103], [48, 91], [55, 96], [69, 82]]), vol: .012 }),
+      side: SS.genCandles({ n: 70, seed: 8, path: SS.shapePath(70, [[0, 100], [8, 108], [18, 92], [28, 108], [38, 92], [48, 108], [58, 92], [69, 101]]), vol: .01 })
+    };
+    let trKind = "up", pts = [];
+    const trc = new SS.Chart("#tr-chart", { data: trendData.up, crosshair: true, onClick: (i, p) => {
+      pts.push([i, p]); if (pts.length > 2) pts = [[i, p]];
+      if (pts.length === 2) {
+        const [a, b] = pts[0][0] < pts[1][0] ? pts : [pts[1], pts[0]];
+        const slope = (b[1] - a[1]) / Math.max(1, b[0] - a[0]);
+        const n = trendData[trKind].length - 1;
+        const line = [[a[0], a[1]], [n, a[1] + slope * (n - a[0])]];
+        trc.update({ lines: [{ points: line, color: slope > 0 ? up : slope < 0 ? down : gold, width: 2.5 }], markers: [] });
+        const msg = slope > .05 ? "📈 Rising trendline — an uptrend support line." : slope < -.05 ? "📉 Falling trendline — a downtrend resistance line." : "➡ Flat line — that's a horizontal support/resistance in a range.";
+        const good = (trKind === "up" && slope > .05) || (trKind === "down" && slope < -.05) || (trKind === "side" && Math.abs(slope) <= .15);
+        $("#tr-note").innerHTML = msg + (good ? " ✅ Nice — that matches this chart's trend!" : " 🤔 Hmm, does that match the overall direction? Try connecting swing points.");
+      } else {
+        trc.update({ lines: [], markers: [{ i, label: "point 1", color: brand, above: false }] });
+        $("#tr-note").textContent = "Now click a second point further right.";
+      }
+    } });
+    document.querySelectorAll("#tr-tabs .tab").forEach(t => t.onclick = () => { document.querySelectorAll("#tr-tabs .tab").forEach(x => x.classList.remove("active")); t.classList.add("active"); trKind = t.dataset.k; pts = []; trc.update({ data: trendData[trKind], lines: [], markers: [] }); $("#tr-note").textContent = "Click two swing points to draw a trendline."; });
+    $("#tr-clear").onclick = () => { pts = []; trc.update({ lines: [], markers: [] }); };
+
+    // ---- support/resistance finder
+    const srd = SS.genCandles({ n: 90, seed: 31, path: SS.shapePath(90, [[0, 100], [7, 106], [14, 95], [22, 106], [30, 94], [38, 103], [44, 95], [52, 106], [60, 96], [70, 105.5], [78, 95.5], [89, 101]]), vol: .008 });
+    const src = new SS.Chart("#sr-chart", { data: srd });
+    const sS = $("#sr-s"), sR = $("#sr-r");
+    function srUpd() {
+      const s = +sS.value, r = +sR.value;
+      const near = (a, b) => Math.abs(a - b) / b < .006;
+      let st = 0, rt = 0;
+      srd.forEach((d, i) => { const p = srd[i - 1], n = srd[i + 1]; if (!p || !n) return; if (d.l <= p.l && d.l <= n.l && near(d.l, s)) st++; if (d.h >= p.h && d.h >= n.h && near(d.h, r)) rt++; });
+      $("#sr-st").textContent = st; $("#sr-rt").textContent = rt;
+      $("#sr-v").textContent = st >= 3 && rt >= 3 ? "🎯 Perfect! A clear trading range." : st >= 3 ? "Strong floor found! Now the ceiling…" : rt >= 3 ? "Strong ceiling found! Now the floor…" : "Keep sliding to where price keeps turning.";
+      src.update({ hlines: [{ y: s, color: up, label: "Support" }, { y: r, color: down, label: "Resistance" }] });
+    }
+    SS.bindRange(sS, srUpd); SS.bindRange(sR, srUpd);
+
+    // ---- MA lab
+    const mad = SS.genCandles({ n: 220, seed: 52, path: SS.shapePath(220, [[0, 100], [50, 125], [90, 112], [120, 92], [150, 100], [190, 128], [219, 135]]), vol: .018 });
+    const mac = new SS.Chart("#ma-chart", { data: mad });
+    const mf = $("#ma-f"), ms = $("#ma-s"), mt = $("#ma-t");
+    function maUpd() {
+      const closes = mad.map(d => d.c), f = +mf.value, s = +ms.value, t = mt.value;
+      const fa = SS.TA[t](closes, f), sa = SS.TA[t](closes, s);
+      const mk = [];
+      for (let i = 1; i < closes.length; i++) {
+        if (fa[i - 1] == null || sa[i - 1] == null) continue;
+        if (fa[i - 1] <= sa[i - 1] && fa[i] > sa[i]) mk.push({ i, label: "Golden", color: up, above: false });
+        if (fa[i - 1] >= sa[i - 1] && fa[i] < sa[i]) mk.push({ i, label: "Death", color: down });
+      }
+      mac.update({ overlays: [{ values: fa, color: "#f59e0b" }, { values: sa, color: "#8b5cf6", width: 2.5 }], markers: mk });
+      $("#ma-note").textContent = `${mk.length} crossovers with ${t.toUpperCase()}(${f}) / ${t.toUpperCase()}(${s}). Short periods react fast but whipsaw more; long periods are slow but filter noise.`;
+    }
+    SS.bindRange(mf, maUpd); SS.bindRange(ms, maUpd); mt.onchange = maUpd;
+
+    // ---- RSI
+    const rd = SS.genCandles({ n: 140, seed: 61, path: SS.shapePath(140, [[0, 100], [20, 120], [35, 108], [55, 88], [70, 96], [90, 118], [105, 112], [125, 96], [139, 104]]), vol: .014 });
+    const rc = new SS.Chart("#rsi-chart", { data: rd, pane: "rsi" });
+    SS.bindRange($("#rsi-p"), p => {
+      const r = SS.TA.rsi(rd.map(d => d.c), p); const mk = [];
+      for (let i = 1; i < r.length; i++) { if (r[i - 1] == null) continue; if (r[i - 1] < 70 && r[i] >= 70) mk.push({ i, label: "OB", color: down }); if (r[i - 1] > 30 && r[i] <= 30) mk.push({ i, label: "OS", color: up, above: false }); }
+      rc.update({ rsiPeriod: p, markers: mk });
+    });
+
+    // ---- MACD
+    const md = SS.genCandles({ n: 150, seed: 71, path: SS.shapePath(150, [[0, 100], [30, 118], [55, 104], [80, 92], [110, 115], [130, 110], [149, 124]]), vol: .013 });
+    const m = SS.TA.macd(md.map(d => d.c)); const mmk = [];
+    for (let i = 1; i < md.length; i++) { if (m.line[i - 1] == null || m.signal[i - 1] == null) continue; if (m.line[i - 1] <= m.signal[i - 1] && m.line[i] > m.signal[i]) mmk.push({ i, color: up, above: false }); if (m.line[i - 1] >= m.signal[i - 1] && m.line[i] < m.signal[i]) mmk.push({ i, color: down }); }
+    new SS.Chart("#macd-chart", { data: md, pane: "macd", markers: mmk });
+
+    // ---- Bollinger
+    const bd = SS.genCandles({ n: 140, seed: 91, path: SS.shapePath(140, [[0, 100], [25, 108], [45, 96], [60, 101], [85, 100.5], [95, 101], [110, 116], [139, 122]]), vol: .012 });
+    bd.forEach((d, i) => { if (i > 58 && i < 96) { const mid = (d.o + d.c) / 2; ["o", "h", "l", "c"].forEach(k => d[k] = mid + (d[k] - mid) * .25); } });
+    for (let i = 1; i < bd.length; i++) bd[i].o = bd[i - 1].c, bd[i].h = Math.max(bd[i].h, bd[i].o), bd[i].l = Math.min(bd[i].l, bd[i].o);
+    const bc = new SS.Chart("#bb-chart", { data: bd });
+    const bn = $("#bb-n"), bk = $("#bb-k");
+    const bbU = () => bc.update({ bb: { n: +bn.value, k: +bk.value } });
+    SS.bindRange(bn, bbU); SS.bindRange(bk, bbU);
+
+    // ---- chart patterns
+    const P = {
+      "Head & shoulders": { a: [[0, 90], [10, 104], [16, 97], [26, 112], [34, 97], [43, 104], [50, 97], [62, 86], [69, 84]], lines: [{ points: [[16, 97], [69, 97]], color: down, dash: [6, 4], label: "neckline" }], mk: [[10, "L shoulder"], [26, "Head"], [43, "R shoulder"]], t: "Bearish reversal", d: "Three peaks: a shoulder, a higher head, and a lower shoulder. When price breaks below the neckline (connecting the two dips), the uptrend has likely ended. The inverse version (upside down) is a bullish reversal at bottoms." },
+      "Double top": { a: [[0, 88], [18, 110], [28, 99], [44, 110], [55, 99], [69, 88]], lines: [{ points: [[0, 110], [69, 110]], color: gold, dash: [6, 4], label: "same peak twice" }, { points: [[28, 99], [69, 99]], color: down, dash: [6, 4], label: "neckline" }], mk: [[18, "Top 1"], [44, "Top 2"]], t: "Bearish reversal", d: "Price hits the same high twice and fails — it looks like the letter 'M'. Breaking below the middle dip confirms sellers have taken over." },
+      "Double bottom": { a: [[0, 112], [18, 90], [28, 101], [44, 90], [55, 101], [69, 113]], lines: [{ points: [[0, 90], [69, 90]], color: gold, dash: [6, 4], label: "same low twice" }, { points: [[28, 101], [69, 101]], color: up, dash: [6, 4], label: "neckline" }], mk: [[18, "Bottom 1"], [44, "Bottom 2"]], below: true, t: "Bullish reversal", d: "A 'W' shape: price tests the same low twice and holds. Breaking above the middle peak confirms buyers are back in charge." },
+      "Ascending triangle": { a: [[0, 92], [8, 108], [16, 96], [26, 108], [33, 100], [43, 108], [49, 103], [56, 108.5], [62, 114], [69, 118]], lines: [{ points: [[0, 108], [56, 108]], color: down, dash: [6, 4], label: "flat ceiling" }, { points: [[0, 92], [49, 103]], color: up, dash: [6, 4], label: "rising floor" }], mk: [[62, "Breakout"]], t: "Bullish continuation", d: "A flat ceiling with rising lows — buyers keep getting more aggressive. Usually breaks upward. (Its mirror, the descending triangle, usually breaks down.)" },
+      "Bull flag": { a: [[0, 90], [6, 92], [16, 110], [20, 108], [24, 106], [28, 107], [32, 104], [36, 105], [40, 103], [48, 116], [69, 124]], lines: [{ points: [[16, 110], [40, 104.5]], color: gold, dash: [6, 4] }, { points: [[16, 106.5], [40, 101]], color: gold, dash: [6, 4], label: "flag" }], mk: [[10, "Flagpole"], [44, "Breakout"]], t: "Bullish continuation", d: "A sharp rally (the pole), then a gentle downward drift on lower volume (the flag), then another push up. Like a runner catching breath mid-race." },
+      "Cup & handle": { a: [[0, 110], [10, 100], [20, 92], [30, 90], [40, 93], [50, 102], [56, 110], [60, 106], [64, 107], [69, 117]], lines: [{ points: [[0, 110], [62, 110]], color: down, dash: [6, 4], label: "rim" }], mk: [[30, "Cup"], [60, "Handle"]], below: true, t: "Bullish continuation", d: "A rounded 'U' bottom (the cup) followed by a small dip (the handle), then a breakout above the rim. Popularised by investor William O'Neil." },
+      "Rising wedge": { a: [[0, 90], [8, 100], [14, 96], [24, 105], [29, 102], [38, 108], [42, 106], [50, 110], [54, 108], [60, 100], [69, 92]], lines: [{ points: [[8, 100], [50, 110]], color: down, dash: [6, 4] }, { points: [[0, 90], [54, 108]], color: down, dash: [6, 4], label: "narrowing" }], mk: [[58, "Breakdown"]], t: "Bearish reversal", d: "Price rises, but each push is smaller as the lines converge — buyers are tiring. Often breaks downward. A falling wedge is the bullish mirror." }
+    };
+    const pd = {};
+    Object.keys(P).forEach((k, i) => { pd[k] = SS.genCandles({ n: 70, seed: 100 + i, path: SS.shapePath(70, P[k].a), vol: .006 }); });
+    const cpc = new SS.Chart("#cp-chart", { data: [] });
+    $("#cp-tabs").innerHTML = Object.keys(P).map((k, i) => `<button class="tab ${i ? "" : "active"}" data-k="${k}">${k}</button>`).join("");
+    function showP(k) {
+      const p = P[k];
+      cpc.update({ data: pd[k], lines: p.lines, markers: p.mk.map(([i, l]) => ({ i, label: l, color: brand, above: !p.below })) });
+      $("#cp-note").innerHTML = `<strong style="font-family:var(--font-display);font-size:1.1rem">${k}</strong> <span class="chip ${p.t.startsWith("Bull") ? "up" : "down"}">${p.t}</span><p style="margin:.4em 0 0;color:var(--ink)">${p.d}</p>`;
+      document.querySelectorAll("#cp-tabs .tab").forEach(x => x.classList.toggle("active", x.dataset.k === k));
+    }
+    document.querySelectorAll("#cp-tabs .tab").forEach(t => t.onclick = () => showP(t.dataset.k));
+    showP("Head & shoulders");
+
+    // ---- Fibonacci
+    const fc = new SS.Chart("#fib-chart", { data: [] });
+    SS.bindRange($("#fib-d"), depth => {
+      const lo = 80, hi = 120, pull = hi - (hi - lo) * depth / 100;
+      const data = SS.genCandles({ n: 70, seed: 211, path: SS.shapePath(70, [[0, 82], [5, lo], [30, hi], [48, pull], [69, pull + (hi - pull) * 1.3]]), vol: .006 });
+      const lv = [0, .236, .382, .5, .618, .786, 1];
+      const cols = ["#94a3b8", "#0ea5e9", "#22c55e", "#f59e0b", "#ef4444", "#a855f7", "#94a3b8"];
+      fc.update({ data, hlines: lv.map((f, i) => ({ y: hi - (hi - lo) * f, color: cols[i], label: (f * 100).toFixed(1) + "%", dash: [3, 4], width: 1.2 })), markers: [{ i: 5, label: "swing low", color: up, above: false }, { i: 30, label: "swing high", color: down }] });
+      const nearest = lv.reduce((a, f) => Math.abs(f * 100 - depth) < Math.abs(a * 100 - depth) ? f : a, 0);
+      $("#fib-note").textContent = `Pullback ≈ ${depth}% of the rise — closest Fibonacci level: ${(nearest * 100).toFixed(1)}%. ${nearest === .618 ? "The 61.8% 'golden ratio' level is one of the most watched." : nearest === .5 ? "50% isn't a Fibonacci ratio, but traders watch it anyway (Dow Theory)." : nearest >= .786 ? "A very deep pullback — the uptrend is in danger." : "A shallow pullback suggests a strong trend."}`;
+    });
+
+    // ---- divergence
+    const dvp = SS.shapePath(90, [[0, 90], [22, 112], [34, 104], [70, 115], [89, 100]]);
+    const dvd = SS.genCandles({ n: 90, seed: 333, path: dvp, vol: .005 });
+    new SS.Chart("#div-chart", { data: dvd, pane: "rsi", markers: [{ i: 22, label: "A: high", color: gold }, { i: 70, label: "B: higher high", color: down }], lines: [{ points: [[22, dvd[22].h], [70, dvd[70].h]], color: down, width: 2, dash: [5, 4] }] });
+
+    // ---- confluence
+    const conf = document.querySelectorAll("#conf input");
+    const max = [...conf].reduce((a, x) => a + +x.dataset.w, 0);
+    conf.forEach(c => c.onchange = () => {
+      const s = [...conf].reduce((a, x) => a + (x.checked ? +x.dataset.w : 0), 0); const pct = s / max;
+      $("#conf-needle").style.left = `calc(${pct * 100}% - 3px)`;
+      $("#conf-note").textContent = pct >= .75 ? "💪 Strong confluence. Still: define your stop-loss and size the position small." : pct >= .4 ? "🤔 Mixed signals. Many pros would wait for more confirmation." : "🚫 Weak setup. Patience is a position too — wait for a better one.";
+    });
+
+    // ---- quiz
+    SS.mountQuiz($("#quiz-tech"), [
+      { q: "An uptrend is defined by…", opts: ["Lower highs and lower lows", "Higher highs and higher lows", "A flat moving average", "High volume only"], a: 1, why: "A staircase of higher highs AND higher lows." },
+      { q: "Price breaks above resistance. That old resistance often becomes…", opts: ["Irrelevant", "New support", "A death cross", "Overbought"], a: 1, why: "Role reversal: broken ceilings often become new floors." },
+      { q: "A 50-day MA crossing ABOVE the 200-day MA is called…", opts: ["Death cross", "Golden cross", "Bull flag", "Squeeze"], a: 1, why: "Golden cross = bullish crossover." },
+      { q: "RSI is at 82. The most accurate statement is…", opts: ["You must sell immediately", "Price has risen fast recently — it's 'overbought', but can stay that way in strong trends", "The company is overvalued", "RSI is broken"], a: 1, why: "Overbought is a description of momentum, not a sell order." },
+      { q: "The MACD line equals…", opts: ["SMA(50) − SMA(200)", "EMA(12) − EMA(26)", "RSI − 50", "High − Low"], a: 1, why: "MACD = EMA12 − EMA26; signal = EMA9 of that." },
+      { q: "Bollinger Bands getting very narrow (a 'squeeze') suggests…", opts: ["Volatility is low; a big move may follow", "The stock will be delisted", "Guaranteed rise", "Volume is huge"], a: 0, why: "Low volatility periods often precede expansions." },
+      { q: "Price makes a higher high but RSI makes a lower high. This is…", opts: ["Bullish divergence", "Bearish divergence", "A golden cross", "Confluence"], a: 1, why: "Momentum fading while price rises = bearish divergence." },
+      { q: "Which pattern looks like an 'M'?", opts: ["Double bottom", "Cup & handle", "Double top", "Bull flag"], a: 2, why: "Double top = two peaks = 'M'. Double bottom is a 'W'." },
+      { q: "Which is the 'golden ratio' Fibonacci level?", opts: ["23.6%", "50%", "61.8%", "100%"], a: 2, why: "0.618 is the golden ratio." }
+    ], "technical", { title: "Level 3 Quiz" });
+  });
+  </script>
+</body>
+</html>

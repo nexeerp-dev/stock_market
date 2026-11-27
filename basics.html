@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level 1 · Market Basics — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .crowd { font-size: 1.6rem; line-height: 1.3; min-height: 2.2em; letter-spacing: 2px; word-break: break-all; }
+    .book td.b { color: var(--up); font-family: var(--font-mono); } .book td.a { color: var(--down); font-family: var(--font-mono); }
+    .flow { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .flow .node { flex: 1; min-width: 110px; text-align: center; padding: 14px 8px; border-radius: 16px; background: var(--bg-2); font-weight: 800; }
+    .flow .node .e { font-size: 2rem; display: block; }
+    .flow .arrow { font-size: 1.4rem; color: var(--brand); animation: nudge 1.2s infinite; }
+    @keyframes nudge { 50% { transform: translateX(5px); } }
+    .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .timeline .step { padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); position: relative; }
+    .timeline .step .e { font-size: 2rem; }
+    .co-row { display: grid; grid-template-columns: 28px 1fr 90px 110px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  </style>
+</head>
+<body data-level="basics">
+
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">Level 1 · 🌱 Beginner</span>
+      <h1>Market Basics</h1>
+      <p class="lead" style="max-width:720px">What a stock actually is, why companies sell them, where they're traded, what makes prices wiggle, and how you could buy one. No experience needed.</p>
+      <div class="pill-list"><span class="chip" data-level-progress>0% complete</span><span class="chip">⏱ ~25 min</span><span class="chip">9 lessons + quiz</span></div>
+    </div>
+  </header>
+
+  <div class="container lesson-layout" style="padding-top:28px">
+    <aside class="toc card" style="padding:12px"><ol></ol></aside>
+    <main>
+
+      <!-- 1 -->
+      <section class="lesson" id="what-is-stock" data-title="What is a stock?">
+        <h2><span class="num">1</span> What is a stock?</h2>
+        <p>A <span class="gloss" data-term="Stock">stock</span> (also called a <span class="gloss" data-term="Share">share</span> or <em>equity</em>) is a <strong>tiny slice of ownership in a company</strong>. If you own a share of a company, you are literally one of its owners — a <span class="gloss" data-term="Shareholder">shareholder</span>.</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Imagine a giant pizza 🍕 that is a whole company. The company cuts the pizza into 1,000 slices. Each slice is a share. If you buy 10 slices, you own 10 out of 1,000 — that's 1% of the pizza! If the pizza shop becomes famous, everyone wants a slice, so each slice becomes more valuable.</p></div>
+
+        <div class="widget">
+          <div class="widget-title">🍕 Ownership slicer <span class="chip">Interactive</span></div>
+          <div class="split" style="gap:20px">
+            <div>
+              <div class="control"><label>Total shares the company has <output></output></label><input type="range" id="own-total" min="100" max="10000" step="100" value="1000"></div>
+              <div class="control"><label>Shares you own <output></output></label><input type="range" id="own-mine" min="1" max="1000" value="50"></div>
+              <div class="control"><label>Price per share ($) <output></output></label><input type="range" id="own-price" min="1" max="200" value="25"></div>
+              <div class="stat-row">
+                <div class="stat"><div class="k">You own</div><div class="v" id="own-pct">5%</div></div>
+                <div class="stat"><div class="k">Your stake's value</div><div class="v" id="own-val">$1,250</div></div>
+                <div class="stat"><div class="k">Whole company</div><div class="v" id="own-cap">$25,000</div></div>
+              </div>
+            </div>
+            <svg viewBox="0 0 200 200" style="max-width:260px;margin:auto" aria-label="Ownership pie">
+              <circle cx="100" cy="100" r="80" fill="#fcd34d"/>
+              <circle id="own-slice" cx="100" cy="100" r="40" fill="none" stroke="#ef4444" stroke-width="80" stroke-dasharray="0 999" transform="rotate(-90 100 100)"/>
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#b45309" stroke-width="6"/>
+              <g fill="#dc2626" opacity=".9"><circle cx="70" cy="80" r="8"/><circle cx="130" cy="75" r="7"/><circle cx="120" cy="130" r="8"/><circle cx="75" cy="125" r="7"/><circle cx="100" cy="100" r="6"/></g>
+            </svg>
+          </div>
+          <p class="muted" style="margin-top:10px">The value of the whole company in the market is called its <span class="gloss" data-term="Market Cap">market cap</span> = price × total shares.</p>
+        </div>
+
+        <h3>What do you get as an owner?</h3>
+        <div class="grid grid-3">
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">📈</div><h3>Price growth</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><h3>Capital gains</h3><p>If the company becomes more valuable, your share price rises. Sell for more than you paid = profit.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">💵</div><h3>Profit sharing</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><h3>Dividends</h3><p>Many profitable companies send owners a slice of profits in cash, called a <strong>dividend</strong>.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🗳️</div><h3>A voice</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><h3>Voting rights</h3><p>Common shareholders can usually vote on big decisions, like choosing the board of directors.</p></div></div></div>
+        </div>
+        <div class="pro"><b class="label">Pro note</b><p>Owning stock gives you a claim on a company's future profits, but <em>after</em> lenders. If a company goes bankrupt, bondholders get paid first and shareholders often get nothing. That higher risk is why stocks have historically offered higher long-term returns than bonds or savings accounts.</p></div>
+      </section>
+
+      <!-- 2 -->
+      <section class="lesson" id="why-companies-sell" data-title="Why companies sell shares">
+        <h2><span class="num">2</span> Why do companies sell shares?</h2>
+        <p>Companies need money to grow: build factories, hire people, invent new products. They have two main choices:</p>
+        <div class="grid grid-2">
+          <div class="card"><h3>🏦 Borrow (debt)</h3><p>Take a loan or sell bonds. They must pay it back <strong>with interest</strong>, whether business is good or bad. But the owners keep 100% of the company.</p></div>
+          <div class="card"><h3>🤝 Sell ownership (equity)</h3><p>Sell shares to investors. No repayments needed! But the founders now share ownership and future profits with new owners.</p></div>
+        </div>
+        <p style="margin-top:18px">The first time a company sells shares to the public on a stock exchange is called an <span class="gloss" data-term="IPO">IPO</span> (Initial Public Offering). After that, the company is "public" and anyone can buy and sell its shares.</p>
+        <div class="timeline" style="margin:18px 0">
+          <div class="step reveal"><div class="e">💡</div><strong>Idea</strong><p class="mb-0">Founders start in a garage with their own savings.</p></div>
+          <div class="step reveal"><div class="e">👼</div><strong>Angel & seed</strong><p class="mb-0">Friends, family and angel investors buy early shares.</p></div>
+          <div class="step reveal"><div class="e">🚀</div><strong>Venture capital</strong><p class="mb-0">VC firms invest millions for bigger stakes.</p></div>
+          <div class="step reveal"><div class="e">🔔</div><strong>IPO</strong><p class="mb-0">Shares listed on an exchange. The public can buy.</p></div>
+          <div class="step reveal"><div class="e">🏙️</div><strong>Public company</strong><p class="mb-0">Shares trade daily; the company reports results every quarter.</p></div>
+        </div>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Maya's lemonade stand needs $100 for a second stand. She could borrow from her uncle (and pay him back $110 later), or she could sell 40% of her lemonade business to friends. If she sells, she never pays it back — but her friends now get 40% of the profits forever.</p></div>
+        <div class="pro"><b class="label">Pro note</b><p>When a company issues <em>new</em> shares later (a follow-on offering), existing owners' percentage shrinks — this is called <strong>dilution</strong>. The opposite is a <span class="gloss" data-term="Buyback">buyback</span>, where the company buys back its own shares, so each remaining share owns a bigger slice.</p></div>
+      </section>
+
+      <!-- 3 -->
+      <section class="lesson" id="exchange" data-title="The stock exchange">
+        <h2><span class="num">3</span> Where are stocks traded? The exchange</h2>
+        <p>A <span class="gloss" data-term="Stock Exchange">stock exchange</span> is a giant, regulated marketplace — like a farmer's market, but for company shares, and almost entirely run by computers. You don't walk in yourself; a <span class="gloss" data-term="Broker">broker</span> (usually an app) sends your order for you.</p>
+        <div class="widget">
+          <div class="widget-title">🔁 How a buy order travels <span class="chip">Animated</span></div>
+          <div class="flow">
+            <div class="node"><span class="e">🙋</span>You tap "Buy"</div><span class="arrow">➜</span>
+            <div class="node"><span class="e">📱</span>Broker app</div><span class="arrow">➜</span>
+            <div class="node"><span class="e">🏛️</span>Exchange matches buyer & seller</div><span class="arrow">➜</span>
+            <div class="node"><span class="e">🧾</span>Clearing house settles</div><span class="arrow">➜</span>
+            <div class="node"><span class="e">💼</span>Shares in your account</div>
+          </div>
+          <p class="muted" style="margin:12px 0 0">Matching takes microseconds. Settlement (official transfer of cash and shares) takes about one business day in most big markets today (called T+1).</p>
+        </div>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Exchange</th><th>Country</th><th>Famous index</th></tr></thead>
+          <tbody>
+            <tr><td>New York Stock Exchange (NYSE)</td><td>🇺🇸 USA</td><td>Dow Jones, S&amp;P 500</td></tr>
+            <tr><td>NASDAQ</td><td>🇺🇸 USA</td><td>Nasdaq-100 (tech-heavy)</td></tr>
+            <tr><td>National Stock Exchange (NSE)</td><td>🇮🇳 India</td><td>Nifty 50</td></tr>
+            <tr><td>Bombay Stock Exchange (BSE)</td><td>🇮🇳 India</td><td>Sensex</td></tr>
+            <tr><td>London Stock Exchange (LSE)</td><td>🇬🇧 UK</td><td>FTSE 100</td></tr>
+            <tr><td>Tokyo Stock Exchange</td><td>🇯🇵 Japan</td><td>Nikkei 225, TOPIX</td></tr>
+            <tr><td>Shanghai / Shenzhen / Hong Kong</td><td>🇨🇳 China</td><td>SSE Composite, Hang Seng</td></tr>
+            <tr><td>Euronext / Deutsche Börse</td><td>🇪🇺 Europe</td><td>CAC 40, DAX</td></tr>
+          </tbody></table></div>
+        <div class="tip" style="margin-top:18px"><b class="label">Who keeps it fair?</b><p>Government regulators watch the markets to stop cheating, like the SEC in the USA, SEBI in India and the FCA in the UK. Public companies must publish honest financial reports, and insiders can't trade on secret information (that's illegal <em>insider trading</em>).</p></div>
+      </section>
+
+      <!-- 4 -->
+      <section class="lesson" id="price-moves" data-title="Why prices move">
+        <h2><span class="num">4</span> Why do prices go up and down?</h2>
+        <p>A stock's price is simply <strong>the last price at which a buyer and a seller agreed to trade</strong>. When more people want to buy than sell, buyers must offer higher prices to get shares — the price rises. When more want to sell, sellers must accept lower prices — the price falls. That's <strong>supply and demand</strong>.</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>It's like trading cards. If a new superhero movie comes out 🦸, suddenly everyone wants that hero's card. Kids offer more and more candy for it. Nothing about the card changed — but the <em>demand</em> did, so its "price" went up!</p></div>
+
+        <div class="widget">
+          <div class="widget-title">🎪 Market crowd simulator <span class="chip">Interactive</span></div>
+          <div class="controls">
+            <div class="control"><label>🙋 Buyers (demand) <output></output></label><input type="range" id="sd-buy" min="0" max="20" value="10"></div>
+            <div class="control"><label>🙅 Sellers (supply) <output></output></label><input type="range" id="sd-sell" min="0" max="20" value="10"></div>
+          </div>
+          <div class="controls">
+            <button class="btn btn-up btn-sm" id="sd-good">😀 Great earnings news</button>
+            <button class="btn btn-down btn-sm" id="sd-bad">😟 Scandal news</button>
+            <button class="btn btn-ghost btn-sm" id="sd-reset">↻ Reset</button>
+          </div>
+          <div class="grid grid-2" style="gap:12px">
+            <div><div class="muted" style="font-weight:800">Buyers</div><div class="crowd" id="sd-crowd-b"></div></div>
+            <div><div class="muted" style="font-weight:800">Sellers</div><div class="crowd" id="sd-crowd-s"></div></div>
+          </div>
+          <div id="sd-chart" class="chart-box short"></div>
+          <div class="grid grid-2" style="margin-top:12px;gap:12px">
+            <div class="stat-row" style="margin:0">
+              <div class="stat"><div class="k">Price</div><div class="v" id="sd-price">$50.00</div></div>
+              <div class="stat"><div class="k">Mood</div><div class="v" id="sd-mood">😐</div></div>
+            </div>
+            <div class="table-wrap"><table class="tbl book"><thead><tr><th>Bid (buyers)</th><th>Size</th><th>Ask (sellers)</th><th>Size</th></tr></thead><tbody id="sd-book"></tbody></table></div>
+          </div>
+          <p class="muted" style="margin:8px 0 0">The table is an <strong>order book</strong>. The best <span class="gloss" data-term="Bid">bid</span> is the most a buyer will pay; the best <span class="gloss" data-term="Ask">ask</span> is the least a seller will take. The gap is the <span class="gloss" data-term="Spread">spread</span>.</p>
+        </div>
+
+        <h3>What changes supply & demand?</h3>
+        <div class="grid grid-3">
+          <div class="card"><h3>📊 Earnings</h3><p class="mb-0">Profits higher or lower than expected are the #1 long-term driver.</p></div>
+          <div class="card"><h3>📰 News</h3><p class="mb-0">New products, lawsuits, a CEO leaving, a big contract.</p></div>
+          <div class="card"><h3>🌍 Economy</h3><p class="mb-0"><span class="gloss" data-term="Interest Rate">Interest rates</span>, <span class="gloss" data-term="Inflation">inflation</span>, jobs data, recessions.</p></div>
+          <div class="card"><h3>😱 Emotions</h3><p class="mb-0">Fear and greed can push prices far above or below fair value in the short run.</p></div>
+          <div class="card"><h3>🏭 Industry</h3><p class="mb-0">What happens to competitors and the whole <span class="gloss" data-term="Sector">sector</span>.</p></div>
+          <div class="card"><h3>🌐 World events</h3><p class="mb-0">Wars, pandemics, elections, trade rules, oil prices.</p></div>
+        </div>
+        <div class="pro" style="margin-top:18px"><b class="label">Pro note — "voting machine vs weighing machine"</b><p>Benjamin Graham, Warren Buffett's teacher, said: <em>"In the short run, the market is a voting machine, but in the long run, it is a weighing machine."</em> Short-term prices reflect popularity and emotion; long-term prices tend to follow a company's actual earnings.</p></div>
+      </section>
+
+      <!-- 5 -->
+      <section class="lesson" id="bulls-bears" data-title="Bulls & bears">
+        <h2><span class="num">5</span> Bulls 🐂 and Bears 🐻</h2>
+        <div class="split">
+          <div>
+            <p>A <span class="gloss" data-term="Bull Market">bull market</span> is when prices are rising for a long time and people feel confident. A bull attacks by thrusting its horns <strong>up</strong>.</p>
+            <p>A <span class="gloss" data-term="Bear Market">bear market</span> is when prices fall about <strong>20% or more</strong> from a recent high and people feel scared. A bear swipes its paws <strong>down</strong>.</p>
+            <p>A smaller drop of 10–20% is called a <strong>correction</strong>. They are normal and happen often.</p>
+          </div>
+          <svg viewBox="0 0 400 220" class="illus" role="img" aria-label="Bull pushing up, bear swiping down">
+            <rect width="400" height="220" rx="20" fill="var(--bg-2)"/>
+            <polyline points="20,180 70,150 110,160 160,110 200,120 240,70" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="240,70 280,110 310,95 350,160 385,185" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="90" y="80" font-size="64">🐂</text>
+            <text x="300" y="80" font-size="60">🐻</text>
+            <text x="70" y="210" font-family="Fredoka" font-weight="600" fill="#16a34a">Bull market ▲</text>
+            <text x="270" y="210" font-family="Fredoka" font-weight="600" fill="#dc2626">Bear market ▼</text>
+          </svg>
+        </div>
+        <div class="widget">
+          <div class="widget-title">🎢 The market's long rollercoaster <span class="chip">Simulated</span></div>
+          <div class="tabs" id="bb-tabs"><button class="tab active" data-y="1">1 year</button><button class="tab" data-y="5">5 years</button><button class="tab" data-y="30">30 years</button></div>
+          <div id="bb-chart" class="chart-box"></div>
+          <p class="muted" style="margin:10px 0 0" id="bb-note"></p>
+        </div>
+        <div class="tip"><b class="label">The big lesson</b><p>Zoom out! Over 1 year, the market looks scary and random. Over 30 years, the broad US stock market has historically trended up (around 10% a year on average for the S&amp;P 500 including dividends, before inflation) despite many bear markets — like 2000–2002, 2008–2009 (about −57%) and 2020 (about −34% in a month, then a fast recovery). Past results never guarantee the future, but time has been an investor's best friend.</p></div>
+      </section>
+
+      <!-- 6 -->
+      <section class="lesson" id="indices" data-title="Market indices">
+        <h2><span class="num">6</span> Indices: the market's report card</h2>
+        <p>There are thousands of stocks. To answer "How did the market do today?" we use an <span class="gloss" data-term="Index">index</span> — a basket of stocks tracked as one number. The S&amp;P 500 follows 500 large US companies; the Nifty 50 follows 50 large Indian companies; the FTSE 100 follows 100 large UK companies.</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Your class's average test score tells the teacher how the whole class did, without reading every single paper. An index is the "class average" of a group of stocks.</p></div>
+        <div class="widget">
+          <div class="widget-title">🧺 Build your own index <span class="chip">Interactive</span></div>
+          <p class="mb-0">Pick companies for your basket, then simulate a trading day. Notice how a <strong>cap-weighted</strong> index (like the S&amp;P 500) is moved most by the biggest companies, while a <strong>price-weighted</strong> index (like the Dow Jones) is moved most by the highest-priced shares.</p>
+          <div id="idx-list" style="margin:12px 0"></div>
+          <div class="controls"><button class="btn btn-primary btn-sm" id="idx-day">🎲 Simulate a day</button></div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Cap-weighted index</div><div class="v" id="idx-cap">—</div></div>
+            <div class="stat"><div class="k">Price-weighted index</div><div class="v" id="idx-price">—</div></div>
+            <div class="stat"><div class="k">Equal-weighted index</div><div class="v" id="idx-eq">—</div></div>
+          </div>
+        </div>
+        <div class="pro"><b class="label">Pro note — ETFs and index funds</b><p>You can't buy an index directly, but you can buy an <span class="gloss" data-term="ETF">ETF</span> or index <span class="gloss" data-term="Mutual Fund">mutual fund</span> that copies it. With one purchase you own a tiny piece of hundreds of companies, usually with very low fees. Decades of data (e.g. S&amp;P's SPIVA reports) show most professional fund managers fail to beat their index over 10–15 years after fees.</p></div>
+      </section>
+
+      <!-- 7 -->
+      <section class="lesson" id="how-to-buy" data-title="How to buy a stock">
+        <h2><span class="num">7</span> How do people actually buy a stock?</h2>
+        <div class="grid grid-3">
+          <div class="card reveal"><div class="big-num">1</div><h3>Open an account</h3><p class="mb-0">Choose a regulated broker and open a brokerage account (in India, a Demat + trading account). You'll verify identity (KYC). Under-18s need a parent or guardian, e.g. a custodial account.</p></div>
+          <div class="card reveal"><div class="big-num">2</div><h3>Add money</h3><p class="mb-0">Transfer money from a bank account. Only invest money you won't need for years — never money for rent, food or school.</p></div>
+          <div class="card reveal"><div class="big-num">3</div><h3>Research</h3><p class="mb-0">Understand the business (Level 4), check the chart (Levels 2–3) or simply pick a broad index fund.</p></div>
+          <div class="card reveal"><div class="big-num">4</div><h3>Place an order</h3><p class="mb-0">Enter the ticker symbol (e.g. a short code like "LEMN"), the number of shares and the order type (next lesson!).</p></div>
+          <div class="card reveal"><div class="big-num">5</div><h3>Own & review</h3><p class="mb-0">Shares appear in your <span class="gloss" data-term="Portfolio">portfolio</span>. Review it occasionally — not every five minutes!</p></div>
+          <div class="card reveal"><div class="big-num">6</div><h3>Keep learning</h3><p class="mb-0">Track your decisions in a journal so you learn from wins <em>and</em> losses.</p></div>
+        </div>
+        <div class="warn" style="margin-top:18px"><b class="label">Stay safe</b><p>Never trust "guaranteed returns", secret tips on social media, or anyone pressuring you to buy fast. Real investing has no guarantees. If it sounds too good to be true, it's probably a scam.</p></div>
+      </section>
+
+      <!-- 8 -->
+      <section class="lesson" id="orders" data-title="Order types">
+        <h2><span class="num">8</span> Order types: telling your broker what to do</h2>
+        <div class="grid grid-2">
+          <div class="card"><h3>⚡ Market order</h3><p class="mb-0">"Buy/sell <em>right now</em> at the best available price." Fast, but the exact price isn't guaranteed — in a fast market you may pay more (called <strong>slippage</strong>).</p></div>
+          <div class="card"><h3>🎯 Limit order</h3><p class="mb-0">"Buy only at $X <em>or lower</em>" (or sell at $X or higher). You control the price, but it might never fill.</p></div>
+          <div class="card"><h3>🛑 Stop-loss order</h3><p class="mb-0">"If the price falls to $X, sell." It becomes a market order when triggered — a safety net to cap losses.</p></div>
+          <div class="card"><h3>🧷 Stop-limit order</h3><p class="mb-0">"If the price hits $X, place a limit order at $Y." More price control, but in a crash it may not fill at all.</p></div>
+        </div>
+        <div class="widget">
+          <div class="widget-title">🎬 Order playground <span class="chip">Interactive</span></div>
+          <p class="mb-0">Set a <strong>limit buy</strong> price and a <strong>stop-loss</strong>, then press play and watch when each order would trigger.</p>
+          <div class="controls">
+            <div class="control"><label>Limit buy at <output></output></label><input type="range" id="ord-limit" min="88" max="100" step="0.5" value="95" data-fmt="${}"></div>
+            <div class="control"><label>Stop-loss at <output></output></label><input type="range" id="ord-stop" min="78" max="94" step="0.5" value="88" data-fmt="${}"></div>
+            <div class="control" style="flex:0"><button class="btn btn-primary" id="ord-play">▶ Play</button></div>
+          </div>
+          <div id="ord-chart" class="chart-box"></div>
+          <p id="ord-log" style="margin:10px 0 0;font-weight:800">Press play to start.</p>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="lesson" id="invest-vs-trade" data-title="Investing vs trading">
+        <h2><span class="num">9</span> Investing vs. trading (and types of stocks)</h2>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th></th><th>🌳 Investor</th><th>⚡ Trader</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Time</strong></td><td>Years to decades</td><td>Minutes to weeks</td></tr>
+            <tr><td><strong>Main tool</strong></td><td>Fundamental analysis (the business)</td><td>Technical analysis (the chart)</td></tr>
+            <tr><td><strong>Goal</strong></td><td>Grow wealth with the business</td><td>Profit from price swings</td></tr>
+            <tr><td><strong>Effort & stress</strong></td><td>Lower</td><td>High — requires strict discipline</td></tr>
+            <tr><td><strong>Reality check</strong></td><td>Historically rewarding for patient, diversified investors</td><td>Many studies show most short-term retail traders lose money</td></tr>
+          </tbody></table></div>
+        <h3 style="margin-top:22px">Stock "personalities"</h3>
+        <div class="grid grid-3">
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🏰</div><h3>Blue chip</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Huge, stable, well-known companies with long histories. Usually steadier.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🚀</div><h3>Growth</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Growing sales fast, reinvesting everything. Exciting but expensive and volatile.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🏷️</div><h3>Value</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Looks cheap versus its earnings or assets. Might be a bargain — or cheap for a reason.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">💰</div><h3>Dividend</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Mature businesses that pay regular cash to owners — like a money tree.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🔄</div><h3>Cyclical vs defensive</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Cyclicals (cars, travel) boom and bust with the economy. Defensives (food, utilities, healthcare) stay steadier.</p></div></div></div>
+          <div class="flip"><div class="flip-inner"><div class="flip-face"><div class="big">🎰</div><h3>Penny stock</h3><span class="flip-hint">Tap to flip</span></div><div class="flip-face back"><p>Tiny, super-cheap, thinly traded and risky. A favourite of scammers ("pump & dump").</p></div></div></div>
+        </div>
+
+        <div class="widget" style="margin-top:22px">
+          <div class="widget-title">🧩 Sort it: Investor or Trader? <span class="chip">Drag & drop</span></div>
+          <p class="muted">Drag each card into the right box (or tap a card, then tap a box).</p>
+          <div class="drag-zone" id="sort-pool"></div>
+          <div class="grid grid-2" style="margin-top:12px">
+            <div><strong>🌳 Investor</strong><div class="drag-zone" data-zone="inv"></div></div>
+            <div><strong>⚡ Trader</strong><div class="drag-zone" data-zone="trd"></div></div>
+          </div>
+          <div class="controls"><button class="btn btn-primary btn-sm" id="sort-check">Check answers</button><span id="sort-res" style="font-weight:800"></span></div>
+        </div>
+      </section>
+
+      <div id="quiz-basics"></div>
+      <div class="center" style="margin:30px 0"><a class="btn btn-primary" href="charts.html">Next: Level 2 · Reading Charts →</a></div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+
+    // ---- ownership slicer
+    const tot = $("#own-total"), mine = $("#own-mine"), pr = $("#own-price");
+    function own() {
+      mine.max = tot.value; if (+mine.value > +tot.value) mine.value = tot.value;
+      const pct = mine.value / tot.value;
+      $("#own-pct").textContent = (pct * 100).toFixed(pct < .01 ? 2 : 1) + "%";
+      $("#own-val").textContent = SS.money(mine.value * pr.value, 0);
+      $("#own-cap").textContent = SS.money(tot.value * pr.value, 0);
+      const C = 2 * Math.PI * 40; $("#own-slice").setAttribute("stroke-dasharray", `${C * pct} ${C}`);
+      mine.parentElement.querySelector("output").textContent = mine.value;
+    }
+    [tot, mine, pr].forEach(x => SS.bindRange(x, own));
+
+    // ---- supply & demand sim
+    let price = 50, hist = [], boost = 0;
+    const sdc = new SS.Chart("#sd-chart", { type: "area", data: [], crosshair: false });
+    const sb = $("#sd-buy"), ss = $("#sd-sell");
+    SS.bindRange(sb, crowd); SS.bindRange(ss, crowd);
+    function crowd() { $("#sd-crowd-b").textContent = "🙋".repeat(sb.value); $("#sd-crowd-s").textContent = "🙅".repeat(ss.value); }
+    function resetSD() { price = 50; hist = []; for (let i = 0; i < 40; i++) hist.push({ o: 50, h: 50, l: 50, c: 50, v: 0 }); sb.value = 10; ss.value = 10; sb.dispatchEvent(new Event("input")); ss.dispatchEvent(new Event("input")); }
+    resetSD();
+    $("#sd-good").onclick = () => { sb.value = Math.min(20, +sb.value + 7); ss.value = Math.max(0, +ss.value - 5); boost = 2.5; sb.dispatchEvent(new Event("input")); ss.dispatchEvent(new Event("input")); };
+    $("#sd-bad").onclick = () => { ss.value = Math.min(20, +ss.value + 7); sb.value = Math.max(0, +sb.value - 5); boost = -2.5; sb.dispatchEvent(new Event("input")); ss.dispatchEvent(new Event("input")); };
+    $("#sd-reset").onclick = resetSD;
+    const r = SS.rng(5);
+    setInterval(() => {
+      const imb = (sb.value - ss.value) / 20;
+      const ch = price * (imb * 0.02 + SS.gauss(r) * 0.003) + boost * 0.2; boost *= .8;
+      const o = price; price = Math.max(1, price + ch);
+      hist.push({ o, h: Math.max(o, price), l: Math.min(o, price), c: price, v: 0 }); if (hist.length > 80) hist.shift();
+      sdc.update({ data: hist });
+      $("#sd-price").textContent = SS.money(price);
+      $("#sd-mood").textContent = imb > .25 ? "🤩" : imb > .05 ? "🙂" : imb < -.25 ? "😱" : imb < -.05 ? "😟" : "😐";
+      const sp = Math.max(.01, price * 0.0015 * (1 + (20 - Math.min(+sb.value, +ss.value)) / 10));
+      let rows = "";
+      for (let k = 0; k < 4; k++) {
+        rows += `<tr><td class="b">${(price - sp / 2 - k * sp).toFixed(2)}</td><td>${Math.round((+sb.value + 1) * (40 + r() * 60))}</td><td class="a">${(price + sp / 2 + k * sp).toFixed(2)}</td><td>${Math.round((+ss.value + 1) * (40 + r() * 60))}</td></tr>`;
+      }
+      $("#sd-book").innerHTML = rows;
+    }, 450);
+
+    // ---- bull/bear long view
+    const bbc = new SS.Chart("#bb-chart", { type: "area", data: [] });
+    const longRun = SS.genCandles({ n: 360, seed: 2024, start: 100, drift: 0.0075, vol: 0.045 });
+    // inject crashes
+    function crash(arr, at, len, depth) { const base = arr[at].c; for (let i = at; i < arr.length; i++) { const k = i - at; const f = k < len ? 1 - depth * (k / len) : 1 - depth + depth * Math.min(1, (k - len) / (len * 3)); const m = f; arr[i] = { ...arr[i], o: arr[i].o * m, h: arr[i].h * m, l: arr[i].l * m, c: arr[i].c * m }; } void base; }
+    crash(longRun, 90, 18, .45); crash(longRun, 220, 12, .35); crash(longRun, 300, 4, .25);
+    const notes = { 1: "Up, down, up, down… in one year, it can feel like a coin flip.", 5: "Over five years you can see real bear markets — and recoveries.", 30: "Over 30 years, the scary drops look like small dips on a long climb. This is a simulation, not real data." };
+    function showBB(y) { const n = y === 1 ? 12 : y === 5 ? 60 : 360; bbc.update({ data: longRun.slice(-n) }); $("#bb-note").textContent = notes[y]; }
+    document.querySelectorAll("#bb-tabs .tab").forEach(t => t.onclick = () => { document.querySelectorAll("#bb-tabs .tab").forEach(x => x.classList.remove("active")); t.classList.add("active"); showBB(+t.dataset.y); });
+    showBB(1);
+
+    // ---- index builder
+    const cos = [
+      { n: "MegaPhone Inc", p: 190, s: 15000 }, { n: "LemonLabs", p: 25, s: 4000 }, { n: "RoboToys", p: 480, s: 200 },
+      { n: "PizzaPlanet", p: 60, s: 2500 }, { n: "SunnySolar", p: 12, s: 9000 }, { n: "DinoParks", p: 95, s: 800 }
+    ];
+    cos.forEach(c => { c.on = true; c.base = c.p; c.ch = 0; });
+    let base = null;
+    function drawIdx() {
+      $("#idx-list").innerHTML = cos.map((c, i) => `<div class="co-row"><input type="checkbox" data-i="${i}" ${c.on ? "checked" : ""} aria-label="include ${c.n}"><span><strong>${c.n}</strong><br><span class="muted">Mkt cap ${SS.money(c.p * c.s / 1000, 0)}k</span></span><span class="mono">${SS.money(c.p)}</span><span class="mono ${c.ch >= 0 ? "up-t" : "down-t"}">${c.ch >= 0 ? "▲" : "▼"} ${Math.abs(c.ch).toFixed(2)}%</span></div>`).join("");
+      $("#idx-list").querySelectorAll("input").forEach(x => x.onchange = () => { cos[x.dataset.i].on = x.checked; cos.forEach(c => { c.base = c.p; c.ch = 0; }); calc(true); drawIdx(); });
+    }
+    function calc(rebase) {
+      const sel = cos.filter(c => c.on);
+      if (!sel.length) { ["#idx-cap", "#idx-price", "#idx-eq"].forEach(s => $(s).textContent = "—"); return; }
+      const capNow = sel.reduce((a, c) => a + c.p * c.s, 0), capB = sel.reduce((a, c) => a + c.base * c.s, 0);
+      const prNow = sel.reduce((a, c) => a + c.p, 0), prB = sel.reduce((a, c) => a + c.base, 0);
+      const eq = sel.reduce((a, c) => a + c.p / c.base, 0) / sel.length;
+      const show = (el, v) => { el.innerHTML = `${(1000 * v).toFixed(1)} <span class="${v >= 1 ? "up-t" : "down-t"}" style="font-size:.9rem">${v >= 1 ? "▲" : "▼"}${Math.abs((v - 1) * 100).toFixed(2)}%</span>`; };
+      show($("#idx-cap"), capNow / capB); show($("#idx-price"), prNow / prB); show($("#idx-eq"), eq);
+      void rebase; void base;
+    }
+    $("#idx-day").onclick = () => { cos.forEach(c => { c.base = c.p; const m = (Math.random() - .5) * 10; c.p = Math.max(1, c.p * (1 + m / 100)); c.ch = m; }); calc(); drawIdx(); };
+    drawIdx(); calc(true);
+
+    // ---- order playground
+    const path = SS.shapePath(80, [[0, 100], [15, 97], [28, 93], [36, 96], [50, 90], [62, 84], [72, 80], [79, 83]]);
+    const ordData = SS.genCandles({ n: 80, seed: 9, path, vol: .012 });
+    const oc = new SS.Chart("#ord-chart", { data: ordData.slice(0, 1), minBars: 80, fixedRange: [74, 104] });
+    const lim = $("#ord-limit"), stp = $("#ord-stop");
+    const lines = () => [{ y: +lim.value, color: SS.cssVar("--up"), label: "Limit buy" }, { y: +stp.value, color: SS.cssVar("--down"), label: "Stop-loss" }];
+    SS.bindRange(lim, () => oc.update({ hlines: lines() })); SS.bindRange(stp, () => oc.update({ hlines: lines() }));
+    let timer = null;
+    $("#ord-play").onclick = () => {
+      clearInterval(timer); let i = 1, bought = null, stopped = null;
+      const mk = [];
+      $("#ord-log").textContent = "Watching the price…";
+      timer = setInterval(() => {
+        const d = ordData[i];
+        if (bought == null && d.l <= +lim.value) { bought = i; mk.push({ i, label: "Bought @" + Math.min(+lim.value, d.o).toFixed(2), color: SS.cssVar("--up"), above: false }); }
+        else if (bought != null && stopped == null && d.l <= +stp.value) { stopped = i; mk.push({ i, label: "Stopped @" + Math.min(+stp.value, d.o).toFixed(2), color: SS.cssVar("--down") }); }
+        oc.update({ data: ordData.slice(0, i + 1), markers: mk, hlines: lines() });
+        i++;
+        if (i >= ordData.length) {
+          clearInterval(timer);
+          if (bought == null) $("#ord-log").textContent = "Your limit price was never reached — the order never filled. No trade, no loss.";
+          else if (stopped == null) { const p = Math.min(+lim.value, ordData[bought].o); $("#ord-log").textContent = `Bought at $${p.toFixed(2)}. The stop was never hit. Now worth $${d.c.toFixed(2)} (${((d.c / p - 1) * 100).toFixed(1)}%).`; }
+          else { const p = Math.min(+lim.value, ordData[bought].o), s = Math.min(+stp.value, ordData[stopped].o); $("#ord-log").textContent = `Bought at $${p.toFixed(2)}, stop-loss sold at $${s.toFixed(2)} (${((s / p - 1) * 100).toFixed(1)}%). Without the stop you'd now be at ${((d.c / p - 1) * 100).toFixed(1)}%. The stop capped your loss!`; }
+        }
+      }, 70);
+    };
+
+    // ---- sort game
+    const items = [["Buys an index fund every month for 20 years", "inv"], ["Holds a stock for 3 days to catch a bounce", "trd"], ["Reads annual reports and studies the CEO", "inv"], ["Watches 5-minute candlestick charts", "trd"], ["Reinvests dividends for decades", "inv"], ["Uses tight stop-losses on every trade", "trd"]];
+    SS.shuffle(items);
+    const pool = $("#sort-pool");
+    let picked = null;
+    items.forEach(([t, z]) => { const d = document.createElement("div"); d.className = "drag-item"; d.textContent = t; d.dataset.z = z; d.draggable = true; pool.appendChild(d);
+      d.addEventListener("dragstart", e => { picked = d; e.dataTransfer.setData("text", "x"); });
+      d.addEventListener("click", e => { e.stopPropagation(); document.querySelectorAll(".drag-item").forEach(x => x.style.outline = ""); picked = d; d.style.outline = "3px solid var(--brand)"; });
+    });
+    document.querySelectorAll("#invest-vs-trade .drag-zone").forEach(zn => {
+      zn.addEventListener("dragover", e => { e.preventDefault(); zn.classList.add("over"); });
+      zn.addEventListener("dragleave", () => zn.classList.remove("over"));
+      zn.addEventListener("drop", e => { e.preventDefault(); zn.classList.remove("over"); if (picked) { zn.appendChild(picked); picked.classList.remove("ok", "bad"); picked = null; } });
+      zn.addEventListener("click", () => { if (picked) { picked.style.outline = ""; zn.appendChild(picked); picked.classList.remove("ok", "bad"); picked = null; } });
+    });
+    $("#sort-check").onclick = () => {
+      let ok = 0, placed = 0;
+      document.querySelectorAll("[data-zone] .drag-item").forEach(d => { placed++; const good = d.parentElement.dataset.zone === d.dataset.z; d.classList.toggle("ok", good); d.classList.toggle("bad", !good); if (good) ok++; });
+      $("#sort-res").textContent = placed < items.length ? `${ok}/${placed} correct — place all ${items.length} cards.` : ok === items.length ? "🎉 All correct!" : `${ok}/${items.length} correct — try moving the red ones.`;
+      if (ok === items.length) SS.confetti();
+    };
+
+    // ---- quiz
+    SS.mountQuiz($("#quiz-basics"), [
+      { q: "Owning one share of a company means you…", opts: ["Lent the company money", "Own a small piece of the company", "Work for the company", "Get a fixed interest payment"], a: 1, why: "A share is a slice of ownership. Lending money is a bond or loan." },
+      { q: "A company has 1,000,000 shares priced at $20. What is its market cap?", opts: ["$20,000", "$2,000,000", "$20,000,000", "$1,000,020"], a: 2, why: "Market cap = price × shares = $20 × 1,000,000 = $20 million." },
+      { q: "What is an IPO?", opts: ["A company's first sale of shares to the public", "A type of dividend", "A stock market crash", "An order type"], a: 0, why: "Initial Public Offering — when a private company lists on an exchange." },
+      { q: "Lots of buyers, very few sellers. The price most likely…", opts: ["Falls", "Rises", "Stays exactly the same", "Is set by the government"], a: 1, why: "Demand > supply, so buyers must bid higher to get shares." },
+      { q: "A bear market is usually defined as a fall of about…", opts: ["2% in a day", "5% from the high", "20% or more from a recent high", "50% in a year"], a: 2, why: "A 10–20% fall is a correction; 20%+ is a bear market." },
+      { q: "You want to buy ONLY if the price drops to $45 or lower. Use a…", opts: ["Market order", "Limit order", "Stop-loss order", "Dividend order"], a: 1, why: "A limit buy order fills only at your price or better." },
+      { q: "The S&P 500, Nifty 50 and FTSE 100 are examples of…", opts: ["Brokers", "Stock exchanges", "Indices", "Companies"], a: 2, why: "They're indices — baskets of stocks tracked as one number." },
+      { q: "In a cap-weighted index, which company moves the index most?", opts: ["The one with the highest share price", "The one with the largest market cap", "The newest company", "They all move it equally"], a: 1, why: "Cap-weighted indices give bigger companies (by market cap) more weight." }
+    ], "basics", { title: "Level 1 Quiz" });
+  });
+  </script>
+</body>
+</html>

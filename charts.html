@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level 2 · Reading Charts — StockSprouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/common.js"></script>
+  <script src="js/chart.js"></script>
+  <style>
+    .pat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .pat { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 10px; cursor: pointer; text-align: center; transition: transform .15s, border-color .15s; font: inherit; color: inherit; }
+    .pat:hover { transform: translateY(-3px); border-color: var(--brand); }
+    .pat.active { border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 20%, transparent); }
+    .pat strong { display: block; font-family: var(--font-display); font-weight: 600; }
+    .pat-detail { margin-top: 14px; padding: 16px 18px; border-radius: 16px; background: var(--bg-2); min-height: 90px; }
+    #candle-svg text { font-family: var(--font-body); font-weight: 800; font-size: 13px; fill: var(--ink-2); }
+  </style>
+</head>
+<body data-level="charts">
+  <header class="lesson-hero">
+    <div class="container">
+      <span class="eyebrow">Level 2 · 🕯️ Beginner → Intermediate</span>
+      <h1>Reading Charts</h1>
+      <p class="lead" style="max-width:720px">A chart is the diary of a stock's price. Learn to read line charts, bar charts and the trader's favourite — candlesticks — plus volume, timeframes and 20 classic candle patterns.</p>
+      <div class="pill-list"><span class="chip" data-level-progress>0% complete</span><span class="chip">⏱ ~30 min</span><span class="chip">7 lessons + quiz</span></div>
+    </div>
+  </header>
+
+  <div class="container lesson-layout" style="padding-top:28px">
+    <aside class="toc card" style="padding:12px"><ol></ol></aside>
+    <main>
+
+      <section class="lesson" id="why-charts" data-title="Why charts?">
+        <h2><span class="num">1</span> Why look at charts at all?</h2>
+        <p>A price chart shows <strong>time</strong> along the bottom (x-axis) and <strong>price</strong> up the side (y-axis). It instantly answers questions that a single number can't: Is the price climbing or sliding? Is it calm or wild? Where did it stop falling before?</p>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>Imagine marking your height on the door frame every birthday 📏. One mark tells you how tall you are. All the marks together show how fast you're growing. A chart is the door frame for a stock's price.</p></div>
+        <div class="grid grid-3">
+          <div class="card"><h3>➡️ X-axis = time</h3><p class="mb-0">Minutes, days, weeks or months. Each step is one period.</p></div>
+          <div class="card"><h3>⬆️ Y-axis = price</h3><p class="mb-0">Usually shown on the right side of trading charts.</p></div>
+          <div class="card"><h3>📊 Bottom bars = volume</h3><p class="mb-0">How many shares changed hands in each period.</p></div>
+        </div>
+        <div class="pro" style="margin-top:18px"><b class="label">Pro note — linear vs log scale</b><p>On a long-term chart, use a <strong>logarithmic</strong> scale: equal distances show equal <em>percentage</em> moves. On a linear scale, a move from $10→$20 (+100%) looks tiny next to $100→$110 (+10%), which is misleading.</p></div>
+      </section>
+
+      <section class="lesson" id="chart-types" data-title="Chart types">
+        <h2><span class="num">2</span> Four ways to draw the same price</h2>
+        <p>Below is <strong>the exact same data</strong> drawn four ways. Switch between them and notice how much more the candlestick shows.</p>
+        <div class="widget">
+          <div class="widget-title">🔀 Chart type switcher <span class="chip">Interactive</span></div>
+          <div class="tabs" id="type-tabs">
+            <button class="tab" data-t="line">Line</button><button class="tab" data-t="area">Area</button><button class="tab" data-t="ohlc">OHLC bars</button><button class="tab active" data-t="candle">Candlesticks</button>
+          </div>
+          <div id="type-chart" class="chart-box"></div>
+          <p id="type-note" style="margin:10px 0 0"></p>
+        </div>
+      </section>
+
+      <section class="lesson" id="candle-anatomy" data-title="Anatomy of a candle">
+        <h2><span class="num">3</span> Anatomy of a candlestick 🕯️</h2>
+        <p>Candlesticks were invented in 18th-century Japan by rice trader Munehisa Homma. Each candle packs four prices of one period — the <span class="gloss" data-term="OHLC">OHLC</span>:</p>
+        <div class="grid grid-4">
+          <div class="card"><h3>🔓 Open</h3><p class="mb-0">First trade price of the period.</p></div>
+          <div class="card"><h3>⛰️ High</h3><p class="mb-0">Highest price reached.</p></div>
+          <div class="card"><h3>🕳️ Low</h3><p class="mb-0">Lowest price reached.</p></div>
+          <div class="card"><h3>🔒 Close</h3><p class="mb-0">Last trade price — the most important one.</p></div>
+        </div>
+        <div class="kid"><b class="label">Explain it like I'm 10</b><p>The fat <strong>body</strong> shows where the price started and finished. The skinny <strong>wicks</strong> (shadows) are like footprints showing how far the price wandered up and down before coming home. Green = finished higher than it started. Red = finished lower.</p></div>
+        <div class="widget">
+          <div class="widget-title">🛠️ Build your own candle <span class="chip">Interactive</span></div>
+          <div class="split" style="gap:24px">
+            <div>
+              <div class="control"><label>Open <output></output></label><input type="range" id="cb-o" min="80" max="120" step=".5" value="95"></div>
+              <div class="control"><label>Close <output></output></label><input type="range" id="cb-c" min="80" max="120" step=".5" value="108"></div>
+              <div class="control"><label>High <output></output></label><input type="range" id="cb-h" min="80" max="120" step=".5" value="113"></div>
+              <div class="control"><label>Low <output></output></label><input type="range" id="cb-l" min="80" max="120" step=".5" value="90"></div>
+              <div class="controls">
+                <button class="btn btn-ghost btn-sm" data-preset="doji">Doji</button>
+                <button class="btn btn-ghost btn-sm" data-preset="hammer">Hammer</button>
+                <button class="btn btn-ghost btn-sm" data-preset="star">Shooting star</button>
+                <button class="btn btn-ghost btn-sm" data-preset="maru">Marubozu</button>
+              </div>
+              <div class="pat-detail" id="cb-story"></div>
+            </div>
+            <svg id="candle-svg" viewBox="0 0 300 340" style="max-width:340px;margin:auto"></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson" id="timeframes" data-title="Timeframes">
+        <h2><span class="num">4</span> Timeframes: zooming in and out</h2>
+        <p>One candle can represent 1 minute, 1 hour, 1 day, 1 week or 1 month. Day-traders watch 1- to 15-minute candles; swing traders use daily; long-term investors look at weekly and monthly charts.</p>
+        <div class="widget">
+          <div class="widget-title">🔭 Timeframe zoom <span class="chip">Same data</span></div>
+          <div class="tabs" id="tf-tabs"><button class="tab active" data-g="1">Daily</button><button class="tab" data-g="5">Weekly</button><button class="tab" data-g="21">Monthly</button></div>
+          <div id="tf-chart" class="chart-box"></div>
+          <p id="tf-note" class="muted" style="margin:10px 0 0"></p>
+        </div>
+        <div class="tip"><b class="label">Rule of thumb</b><p>Bigger timeframes = less noise and more reliable signals. Always check one timeframe higher than the one you trade, to see the bigger trend ("top-down analysis").</p></div>
+      </section>
+
+      <section class="lesson" id="volume" data-title="Volume">
+        <h2><span class="num">5</span> Volume: the crowd's loudness 📣</h2>
+        <p><span class="gloss" data-term="Volume">Volume</span> is the number of shares traded. Think of it as how <em>loud</em> the crowd is. A price move on huge volume means lots of people agree. A move on tiny volume is a whisper — easy to reverse.</p>
+        <div class="widget">
+          <div class="widget-title">📊 Price + volume <span class="chip">Hover me</span></div>
+          <div id="vol-chart" class="chart-box tall"></div>
+          <p class="muted" style="margin:10px 0 0">Spot the breakout around day 45: price jumps AND volume spikes — that's a confirmed move.</p>
+        </div>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Price</th><th>Volume</th><th>What it often means</th></tr></thead>
+          <tbody>
+            <tr><td class="up-t">▲ Up</td><td>⬆ Rising</td><td><strong>Strong</strong> — buyers are enthusiastic. Trend likely healthy.</td></tr>
+            <tr><td class="up-t">▲ Up</td><td>⬇ Falling</td><td><strong>Weak</strong> — fewer buyers joining. The rally may be tiring.</td></tr>
+            <tr><td class="down-t">▼ Down</td><td>⬆ Rising</td><td><strong>Strong selling</strong> — real fear or distribution.</td></tr>
+            <tr><td class="down-t">▼ Down</td><td>⬇ Falling</td><td><strong>Weak selling</strong> — could be just a calm pullback.</td></tr>
+          </tbody></table></div>
+      </section>
+
+      <section class="lesson" id="single-candles" data-title="Single-candle patterns">
+        <h2><span class="num">6</span> Single-candle patterns</h2>
+        <p>Some candle shapes reveal a tug-of-war between buyers (bulls) and sellers (bears). They matter most <strong>at the end of a trend</strong> or near support/resistance. Click each one. The faded candles show the trend before it.</p>
+        <div class="pat-grid" id="single-grid"></div>
+        <div class="pat-detail" id="single-detail">👆 Pick a pattern to learn its story.</div>
+      </section>
+
+      <section class="lesson" id="multi-candles" data-title="Multi-candle patterns">
+        <h2><span class="num">7</span> Two- and three-candle patterns</h2>
+        <p>Groups of candles tell a longer story — like a comic strip instead of a single picture.</p>
+        <div class="pat-grid" id="multi-grid"></div>
+        <div class="pat-detail" id="multi-detail">👆 Pick a pattern to learn its story.</div>
+        <div class="warn" style="margin-top:18px"><b class="label">Reality check</b><p>No candle pattern works every time. Treat them as <em>clues</em>, not guarantees. They become more reliable when they appear at key levels, with high volume, and in agreement with the bigger trend. Always wait for confirmation (the next candle) and use a stop-loss.</p></div>
+      </section>
+
+      <div id="quiz-charts"></div>
+      <div class="center" style="margin:30px 0"><a class="btn btn-primary" href="technical.html">Next: Level 3 · Technical Analysis →</a></div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const $ = s => document.querySelector(s);
+
+    // ---- chart types
+    const td = SS.genCandles({ n: 50, seed: 21, drift: .003, vol: .022 });
+    const tc = new SS.Chart("#type-chart", { data: td, type: "candle" });
+    const notes = {
+      line: "<strong>Line chart:</strong> connects only the closing prices. Clean and simple — great for seeing the big picture, but hides what happened during each day.",
+      area: "<strong>Area chart:</strong> a line chart with the space underneath coloured in. Popular on finance apps for a quick look.",
+      ohlc: "<strong>OHLC bar chart:</strong> each vertical bar shows high to low; the left tick is the open, the right tick is the close. Popular in the West before candlesticks took over.",
+      candle: "<strong>Candlestick chart:</strong> same info as OHLC bars, but the coloured body makes it instantly obvious who won each day — buyers (green) or sellers (red)."
+    };
+    function setType(t) { tc.update({ type: t }); $("#type-note").innerHTML = notes[t]; document.querySelectorAll("#type-tabs .tab").forEach(x => x.classList.toggle("active", x.dataset.t === t)); }
+    document.querySelectorAll("#type-tabs .tab").forEach(x => x.onclick = () => setType(x.dataset.t));
+    setType("candle");
+
+    // ---- candle builder
+    const O = $("#cb-o"), C = $("#cb-c"), H = $("#cb-h"), L = $("#cb-l");
+    function drawCandle() {
+      let o = +O.value, c = +C.value, h = +H.value, l = +L.value;
+      if (h < Math.max(o, c)) { h = Math.max(o, c); H.value = h; }
+      if (l > Math.min(o, c)) { l = Math.min(o, c); L.value = l; }
+      [O, C, H, L].forEach(x => x.parentElement.querySelector("output").textContent = "$" + (+x.value).toFixed(1));
+      const Y = v => 20 + (120 - v) / 40 * 300;
+      const up = c >= o, col = up ? "var(--up)" : "var(--down)";
+      const top = Y(Math.max(o, c)), bot = Y(Math.min(o, c));
+      const s = $("#candle-svg");
+      s.innerHTML = `
+        <line x1="120" x2="120" y1="${Y(h)}" y2="${Y(l)}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+        <rect x="90" y="${top}" width="60" height="${Math.max(3, bot - top)}" rx="5" fill="${col}"/>
+        ${lab(Y(h), "High " + h.toFixed(1))}${lab(Y(l), "Low " + l.toFixed(1))}
+        ${lab(Y(o), "Open " + o.toFixed(1), true)}${lab(Y(c), "Close " + c.toFixed(1), true)}
+        <text x="20" y="${(Y(h) + top) / 2 + 4}">upper wick</text>
+        <text x="20" y="${(Y(l) + bot) / 2 + 4}">lower wick</text>
+        <text x="40" y="${(top + bot) / 2 + 4}">body</text>`;
+      function lab(y, t, strong) { return `<line x1="155" x2="175" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="180" y="${y + 4}" style="${strong ? "fill:var(--ink)" : ""}">${t}</text>`; }
+      const range = h - l || 1, body = Math.abs(c - o), uw = h - Math.max(o, c), lw = Math.min(o, c) - l;
+      let name, story;
+      if (body / range < .1) { name = "Doji ✚"; story = "Open and close are almost the same. Buyers and sellers fought to a draw — <strong>indecision</strong>. After a long trend, it can warn the trend is tiring."; }
+      else if (lw >= 2 * body && uw <= body * .6) { name = "Hammer / hanging man 🔨"; story = "Sellers pushed the price way down, but buyers fought back and closed near the top. After a fall it's a bullish <strong>hammer</strong>; after a rise it's a warning called a <strong>hanging man</strong>."; }
+      else if (uw >= 2 * body && lw <= body * .6) { name = "Shooting star / inverted hammer 🌠"; story = "Buyers pushed way up, but sellers slammed it back down. After a rise it's a bearish <strong>shooting star</strong>; after a fall it's an <strong>inverted hammer</strong>."; }
+      else if (body / range > .85) { name = (up ? "Bullish" : "Bearish") + " Marubozu 💪"; story = `Almost no wicks. ${up ? "Buyers" : "Sellers"} were in total control from the opening bell to the close. Strong ${up ? "bullish" : "bearish"} conviction.`; }
+      else if (body / range < .35) { name = "Spinning top 🌀"; story = "Small body with wicks on both sides. Neither side won clearly — the market is undecided."; }
+      else { name = up ? "Bullish candle 🟢" : "Bearish candle 🔴"; story = `The price ${up ? "rose" : "fell"} ${Math.abs((c - o) / o * 100).toFixed(1)}% from open to close. ${up ? "Buyers" : "Sellers"} won this round.`; }
+      $("#cb-story").innerHTML = `<strong style="font-family:var(--font-display);font-size:1.15rem">${name}</strong><br>${story}`;
+    }
+    [O, C, H, L].forEach(x => x.addEventListener("input", drawCandle));
+    const presets = { doji: [100, 100.5, 110, 90], hammer: [104, 106, 107, 86], star: [96, 94, 115, 93], maru: [88, 112, 112, 88] };
+    document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { const [o, c, h, l] = presets[b.dataset.preset]; O.value = o; C.value = c; H.value = h; L.value = l; drawCandle(); });
+    drawCandle();
+
+    // ---- timeframes
+    const daily = SS.genCandles({ n: 252, seed: 77, drift: .0012, vol: .02 });
+    function agg(d, g) { const out = []; for (let i = 0; i < d.length; i += g) { const s = d.slice(i, i + g); out.push({ o: s[0].o, c: s[s.length - 1].c, h: Math.max(...s.map(x => x.h)), l: Math.min(...s.map(x => x.l)), v: s.reduce((a, x) => a + x.v, 0) }); } return out; }
+    const tfc = new SS.Chart("#tf-chart", { data: daily.slice(-90), volume: true });
+    const tfn = { 1: "Daily: the last 90 trading days. Lots of detail — and lots of noise.", 5: "Weekly: one candle per week for a whole year. The trend is much easier to see.", 21: "Monthly: one candle per month. Each candle is ~21 trading days squeezed together." };
+    function setTF(g) { tfc.update({ data: g === 1 ? daily.slice(-90) : agg(daily, g) }); $("#tf-note").textContent = tfn[g]; document.querySelectorAll("#tf-tabs .tab").forEach(x => x.classList.toggle("active", +x.dataset.g === g)); }
+    document.querySelectorAll("#tf-tabs .tab").forEach(x => x.onclick = () => setTF(+x.dataset.g));
+    setTF(1);
+
+    // ---- volume breakout
+    const vp = SS.shapePath(80, [[0, 100], [10, 104], [20, 99], [30, 104], [40, 100], [44, 103], [48, 113], [60, 118], [70, 116], [79, 122]]);
+    const vd = SS.genCandles({ n: 80, seed: 3, path: vp, vol: .012 });
+    vd.forEach((d, i) => { if (i >= 45 && i <= 48) d.v *= 3.2; if (i < 44) d.v *= .7; });
+    new SS.Chart("#vol-chart", { data: vd, volume: true, hlines: [{ y: 104.5, color: SS.cssVar("--gold"), label: "Ceiling the price kept hitting" }], markers: [{ i: 47, label: "Breakout + big volume", color: SS.cssVar("--up") }] });
+
+    // ---- patterns
+    const D = [{ o: 112, h: 113, l: 107, c: 108, dim: 1 }, { o: 108, h: 109, l: 103, c: 104, dim: 1 }, { o: 104, h: 105, l: 99, c: 100, dim: 1 }];
+    const U = [{ o: 88, h: 93, l: 87, c: 92, dim: 1 }, { o: 92, h: 97, l: 91, c: 96, dim: 1 }, { o: 96, h: 101, l: 95, c: 100, dim: 1 }];
+    const singles = [
+      { n: "Doji", t: "neutral", ctx: U, k: [{ o: 100, h: 104, l: 96, c: 100.2 }], d: "Open ≈ close. A perfect tie between bulls and bears. After a strong move, it signals the trend may be losing steam. Wait for the next candle to confirm direction." },
+      { n: "Hammer", t: "bullish", ctx: D, k: [{ o: 97, h: 98.5, l: 88, c: 98.3 }], d: "Appears after a fall. Sellers drove the price way down, but buyers stormed back to close near the high. Long lower wick ≥ 2× the body. A sign the bottom may be near." },
+      { n: "Inverted hammer", t: "bullish", ctx: D, k: [{ o: 97, h: 106, l: 96.5, c: 98 }], d: "After a fall, buyers tried to push higher. They didn't hold it, but the attempt shows buying interest waking up. Needs a strong green candle next as confirmation." },
+      { n: "Shooting star", t: "bearish", ctx: U, k: [{ o: 101, h: 110, l: 100.6, c: 100.8 }], d: "After a rise, buyers pushed to a new high, but sellers smashed it back down near the open. A warning the top may be in." },
+      { n: "Hanging man", t: "bearish", ctx: U, k: [{ o: 103, h: 104.4, l: 94, c: 104 }], d: "Same shape as a hammer but at the TOP of an uptrend. It shows sellers were able to push price down hard during the day — a crack in the bulls' armour." },
+      { n: "Bullish marubozu", t: "bullish", ctx: D, k: [{ o: 98, h: 108, l: 98, c: 108 }], d: "A big green candle with no wicks: opened at the low, closed at the high. Buyers controlled every minute. Strong bullish momentum." },
+      { n: "Bearish marubozu", t: "bearish", ctx: U, k: [{ o: 101, h: 101, l: 91, c: 91 }], d: "A big red candle with no wicks: opened at the high, closed at the low. Sellers in total control." },
+      { n: "Spinning top", t: "neutral", ctx: U, k: [{ o: 100, h: 105, l: 95, c: 101.3 }], d: "Small body, long wicks on both sides. Lots of action, no winner. Indecision — the trend may pause." },
+      { n: "Dragonfly doji", t: "bullish", ctx: D, k: [{ o: 98, h: 98.2, l: 89, c: 98 }], d: "A doji with a long lower wick and no upper wick (looks like a 'T'). Sellers failed completely to keep prices down. Bullish at the bottom of a fall." },
+      { n: "Gravestone doji", t: "bearish", ctx: U, k: [{ o: 101, h: 110, l: 100.8, c: 101 }], d: "An upside-down 'T'. Buyers' rally fully rejected. Bearish at the top of a rise." }
+    ];
+    const multis = [
+      { n: "Bullish engulfing", t: "bullish", ctx: D.slice(0, 2), k: [{ o: 101, h: 101.5, l: 98, c: 98.5 }, { o: 97.5, h: 104, l: 97, c: 103.5 }], d: "A small red candle is completely 'swallowed' by a bigger green candle. Buyers overpowered sellers in one day. A popular reversal signal after a fall." },
+      { n: "Bearish engulfing", t: "bearish", ctx: U.slice(0, 2), k: [{ o: 98, h: 101.5, l: 97.5, c: 101 }, { o: 102, h: 102.5, l: 95, c: 95.5 }], d: "A small green candle is swallowed by a big red one. Sellers took control. A reversal warning after a rise." },
+      { n: "Morning star", t: "bullish", ctx: D.slice(0, 1), k: [{ o: 106, h: 106.5, l: 98, c: 98.5 }, { o: 97, h: 98, l: 95, c: 96.5 }, { o: 98, h: 105, l: 97.5, c: 104.5 }], d: "Three candles: a big red, a small 'star' (indecision), then a big green that closes well into the first candle. Like the morning sun after a dark night — bullish reversal." },
+      { n: "Evening star", t: "bearish", ctx: U.slice(0, 1), k: [{ o: 94, h: 102, l: 93.5, c: 101.5 }, { o: 103, h: 105, l: 102, c: 103.5 }, { o: 102, h: 102.5, l: 95, c: 95.5 }], d: "The mirror of the morning star at the top of a rise: big green, small star, big red. Night is falling — bearish reversal." },
+      { n: "Three white soldiers", t: "bullish", ctx: D.slice(1), k: [{ o: 99, h: 103.5, l: 98.5, c: 103 }, { o: 102.5, h: 107.5, l: 102, c: 107 }, { o: 106.5, h: 111.5, l: 106, c: 111 }], d: "Three strong green candles in a row, each closing higher. Soldiers marching up — strong bullish momentum." },
+      { n: "Three black crows", t: "bearish", ctx: U.slice(1), k: [{ o: 101, h: 101.5, l: 96.5, c: 97 }, { o: 97.5, h: 98, l: 92.5, c: 93 }, { o: 93.5, h: 94, l: 88.5, c: 89 }], d: "Three strong red candles, each closing lower. Crows circling — strong bearish momentum." },
+      { n: "Bullish harami", t: "bullish", ctx: D.slice(0, 2), k: [{ o: 105, h: 105.5, l: 96, c: 96.5 }, { o: 99, h: 101.5, l: 98.5, c: 101 }], d: "'Harami' means pregnant in Japanese: a small candle fits inside the previous big body. Selling pressure is fading." },
+      { n: "Piercing line", t: "bullish", ctx: D.slice(0, 2), k: [{ o: 105, h: 105.5, l: 97.5, c: 98 }, { o: 96.5, h: 103, l: 96, c: 102.5 }], d: "After a red candle, the next opens lower but rallies to close above the middle of the red body. Buyers pierced the sellers' defence." },
+      { n: "Dark cloud cover", t: "bearish", ctx: U.slice(0, 2), k: [{ o: 95, h: 102.5, l: 94.5, c: 102 }, { o: 103.5, h: 104, l: 97, c: 97.5 }], d: "After a green candle, the next opens higher but sinks below the middle of the green body. A dark cloud covering the bulls' sunshine." },
+      { n: "Tweezer bottom", t: "bullish", ctx: D.slice(0, 2), k: [{ o: 101, h: 101.5, l: 95, c: 96 }, { o: 96.5, h: 101, l: 95, c: 100.5 }], d: "Two candles with matching lows, like the two tips of tweezers. The same floor held twice — support is strong." }
+    ];
+    function grid(list, gridSel, detSel) {
+      const g = $(gridSel);
+      g.innerHTML = list.map((p, i) => `<button class="pat" data-i="${i}">${SS.candleSVG(p.ctx.concat(p.k), { w: 160, h: 110 })}<strong>${p.n}</strong><span class="chip ${p.t === "bullish" ? "up" : p.t === "bearish" ? "down" : ""}">${p.t}</span></button>`).join("");
+      g.querySelectorAll(".pat").forEach(b => b.onclick = () => {
+        g.querySelectorAll(".pat").forEach(x => x.classList.remove("active")); b.classList.add("active");
+        const p = list[b.dataset.i];
+        $(detSel).innerHTML = `<strong style="font-family:var(--font-display);font-size:1.15rem">${p.n}</strong> <span class="chip ${p.t === "bullish" ? "up" : p.t === "bearish" ? "down" : ""}">${p.t}</span><p style="margin:.4em 0 0;color:var(--ink)">${p.d}</p>`;
+      });
+    }
+    grid(singles, "#single-grid", "#single-detail");
+    grid(multis, "#multi-grid", "#multi-detail");
+
+    // ---- quiz
+    const svg = (k, ctx) => `<div style="max-width:220px">${SS.candleSVG((ctx || []).concat(k), { w: 200, h: 120 })}</div>`;
+    SS.mountQuiz($("#quiz-charts"), [
+      { q: "A green (bullish) candle means…", opts: ["The close was higher than the open", "The stock hit an all-time high", "Volume was high", "The company made a profit"], a: 0, why: "Green/hollow = close above open for that period." },
+      { q: "On a candle, the thin lines above and below the body are called…", opts: ["Bodies", "Wicks or shadows", "Gaps", "Volumes"], a: 1, why: "Wicks (shadows) show the high and low reached." },
+      { q: "What is this candle, appearing after a fall?", html: svg([{ o: 97, h: 98.5, l: 88, c: 98.3 }], D), opts: ["Shooting star", "Hammer", "Bearish marubozu", "Evening star"], a: 1, why: "Small body at the top, long lower wick after a downtrend = hammer." },
+      { q: "A line chart is usually drawn using which price?", opts: ["Open", "High", "Close", "Low"], a: 2, why: "Line charts connect closing prices." },
+      { q: "Price breaks out above resistance on very HIGH volume. This suggests…", opts: ["The move is weak", "Many traders agree — the breakout is more trustworthy", "Volume doesn't matter", "The stock will be delisted"], a: 1, why: "High volume confirms conviction behind the move." },
+      { q: "Which two-candle pattern is this, after a fall?", html: svg([{ o: 101, h: 101.5, l: 98, c: 98.5 }, { o: 97.5, h: 104, l: 97, c: 103.5 }], D.slice(0, 2)), opts: ["Bearish engulfing", "Bullish engulfing", "Dark cloud cover", "Doji"], a: 1, why: "The green body completely engulfs the previous red body." },
+      { q: "A weekly candle contains…", opts: ["One minute of trading", "One day of trading", "About five trading days", "One month"], a: 2, why: "Weekly candles combine the trading days of a week (usually 5)." },
+      { q: "Open and close almost equal, wicks on both sides. This is a…", opts: ["Marubozu", "Doji", "Three white soldiers", "Gap"], a: 1, why: "A doji shows indecision." }
+    ], "charts", { title: "Level 2 Quiz" });
+  });
+  </script>
+</body>
+</html>
